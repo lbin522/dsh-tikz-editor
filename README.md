@@ -126,6 +126,34 @@ panel. Nothing is installed by this directory itself.
 >   connector (14/14) and selection-to-stencil (15/15) UI tests, and real builds
 >   pass. See `docs/stencils.md` and `docs/stencils-connectors.png`.
 
+## Formula Diagram integration (v0.2, 2026-12-18)
+
+- The main panel header now has a **公式成图 / Formula diagram** button next to
+  Build, shown only while the embedded editor bridge is ready and a figure is
+  selected. It opens the installed `@local/formula-diagram` overlay through
+  `window.__DSH_FORMULA_DIAGRAM_OPEN__()`; if that plugin is not enabled the
+  panel shows a localized error instead of failing silently.
+- While ready for a selected figure, the panel publishes a synchronous
+  `window.__DSH_TIKZ_EDITOR_INSERT__` handler:
+  `{tikz: string, anchor?: {x:number,y:number}, group?: boolean}` →
+  `{ok:true}` or `{ok:false, reason}`. It validates the payload, calls the
+  editor's existing `insertSnippetsAtViewCenter([tikz], {anchor, group:
+  group !== false})`, marks the panel dirty when the source changed, shows a
+  transient note, and never throws. The global is removed when the bridge is
+  lost, the figure changes or the panel unmounts — only if it is still ours.
+- The **独立窗口** (popout) page is deliberately unchanged: it has no formula
+  button and no insert bridge. The button is also not disabled during save/build;
+  a stale projection can appear if you insert mid-build.
+- Only `client.js` changed for this integration (+176/−1; Host/editor build
+  untouched). The formula side's own README/INSTALL and
+  the formula repo ([lbin522/dsh-formula-diagram](https://github.com/lbin522/dsh-formula-diagram)):
+  its `README.md`/`INSTALL.md`, `docs/review-verifier.md` and
+  `docs/evidence/tikz-integration/` describe the overlay,
+  insert contract, harness evidence and the live-click-through limitation.
+  Refresh the DSH page after updating; existing save/build/stencil behaviour is
+  unchanged (formula integration harness 23/23, 8/8 mutants; editor client
+  tests pass).
+
 ## What the user gets
 
 - Sidebar **More** menu → **TikZ 图编辑器** (or *TikZ Editor*) opens a full-width

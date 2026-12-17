@@ -1,6 +1,6 @@
 {
   "name": "@local/tikz-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "description": "Edit project TikZ figures visually in a DSH Web GUI panel, save back to the workspace, and rebuild with the project's figure pipeline.",
@@ -29,7 +29,8 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
-    "INSTALL.md"
+    "INSTALL.md",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
@@ -43,5 +44,13 @@
         "@deepseek-ai/dsh-client-ui-layout"
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lbin522/dsh-tikz-editor.git"
+  },
+  "homepage": "https://github.com/lbin522/dsh-tikz-editor#readme",
+  "bugs": {
+    "url": "https://github.com/lbin522/dsh-tikz-editor/issues"
   }
 }
