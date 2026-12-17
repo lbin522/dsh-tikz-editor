@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Formula diagram",
+    "description": "Turn math/dataflow expressions into black-and-white signal-flow diagrams with D flip-flops, feedback loops, shared nodes and multi-output blocks. Preview live, export SVG/TikZ and save into the workspace."
+  }
+}

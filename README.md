@@ -154,6 +154,38 @@ panel. Nothing is installed by this directory itself.
   unchanged (formula integration harness 23/23, 8/8 mutants; editor client
   tests pass).
 
+## Formula Diagram plugin in this repo (v0.2.0, 2026-12-18)
+
+This repository also contains the **Formula Diagram** DSH Web plugin in
+[`dsh-formula-diagram/`](dsh-formula-diagram/): it turns math/dataflow
+expressions into black-and-white signal-flow diagrams (with DFF reset/enable/
+multibit controls, feedback, multi-output blocks), previews them live, exports
+SVG/TikZ, and inserts a self-contained TikZ fragment into the current TikZ
+editor figure.
+
+- The **TikZ editor** at this repo root was updated to **v0.1.1** with the
+  formula overlay/insert bridge (button **公式成图 / Formula diagram** in the
+  main panel header). Only `client.js` changed (+176/−1); popout is unchanged.
+- The **Formula Diagram** plugin lives in `dsh-formula-diagram/` and is at
+  **v0.2.0**. Its `README.md`, `INSTALL.md`, `DESIGN.md`, `CHANGELOG.md`, tests,
+  reference renders and evidence (including `integrations/tikz-editor/` and
+  `docs/evidence/tikz-integration/`) live there.
+- Install both from a clone (refresh the DSH page once):
+
+  ```bash
+  git clone https://github.com/lbin522/dsh-tikz-editor.git
+  dsh plugin --profile web add "$PWD/dsh-tikz-editor"                       # TikZ editor (root)
+  dsh plugin --profile web add "$PWD/dsh-tikz-editor/dsh-formula-diagram"   # Formula Diagram
+  ```
+
+  GitHub Releases carry `dsh-tikz-editor-0.1.1.tar.gz` and
+  `dsh-formula-diagram-0.2.0.tar.gz`. A GitHub Actions workflow sample is at
+  `ci/test.yml` (Formula Diagram only — Tectonic compile tests skip when
+  Tectonic is absent); copy it to `.github/workflows/test.yml` to enable it.
+  Live authenticated click-through of the
+  overlay/insert path is still a manual check; see the Formula Diagram README
+  and `dsh-formula-diagram/docs/review-verifier.md`.
+
 ## What the user gets
 
 - Sidebar **More** menu → **TikZ 图编辑器** (or *TikZ Editor*) opens a full-width

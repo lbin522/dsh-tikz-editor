@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  formula-diagram:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dsh-formula-diagram
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Formula Diagram tests
+        run: node --test tests/*.test.mjs
+      - name: Formula Diagram CLI smoke
+        run: |
+          node cli.mjs --version
+          node cli.mjs --list-examples
+          node cli.mjs --example root-solver --svg /tmp/root-solver.svg --tikz /tmp/root-solver.tex

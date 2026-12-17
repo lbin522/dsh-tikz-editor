@@ -1,0 +1,11 @@
+# Bundle patch for @local/formula-diagram.
+#
+# One row mounts both halves: the Host serves /x-formula-diagram/lib/* (the
+# browser-safe generator modules) and /x-formula-diagram/api/* (workspace,
+# save); the Client adds the folded "More" entry and the main formula panel.
+# No configuration is required. Optional Host fields are read from `config`
+# when present: outputDir (default "design_solution/figures/formula"),
+# maxSourceBytes, extraRoots.
+- insert:
+    - id: formula-diagram
+      name: '@local/formula-diagram'

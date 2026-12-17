@@ -1,0 +1,263 @@
+--- a/client.js
++++ b/client.js
+@@ -26,6 +26,9 @@
+     const API = '/x-tikz-editor/api'
+     const ROOT_KEY = 'dsh.tikz-editor.root'
+     const FILE_KEY_PREFIX = 'dsh.tikz-editor.file::'
++    /** Global entry points shared with the Formula Diagram plugin (v0.2 integration). */
++    const FORMULA_OPEN_API = '__DSH_FORMULA_DIAGRAM_OPEN__'
++    const INSERT_API = '__DSH_TIKZ_EDITOR_INSERT__'
+ 
+     const EN = {
+       panel: 'TikZ Editor',
+@@ -62,6 +65,11 @@
+       bridgeHint: 'Save writes back to the original workspace file. Build / real preview saves first, then renders the authoritative figure with the project build script. Use these buttons rather than the editor\'s own download.',
+       visualWarning: 'The visual view is an editor-only projection of the original figure (inlined style shim, rewritten coordinates and foreach lists). Label positions are approximate — use Build / real preview for the authoritative rendering. Some constructs are approximate (for example fsm self-loop arcs, raw \\; / \\& text). Component macros (gates, DFFs, MUXes, blocks, legends) are flattened into explicit grouped TikZ in this projection, so they become selectable and draggable; saving such a figure persists the flattened body. Cross-project style files are located automatically. Save writes only the tikzpicture body back to the original .tex.',
+       rawFallback: 'This figure could not be projected for visual editing, so the original source was opened instead. Saving writes the whole .tex file.',
++      formulaDiagram: 'Formula diagram',
++      formulaDiagramHint: 'Generate a formula diagram and insert it into the current figure.',
++      formulaUnavailable: 'Formula Diagram plugin is not enabled. Enable the Formula Diagram plugin, then try again.',
++      formulaOpenFailed: 'Could not open Formula Diagram: ',
++      formulaInserted: 'Formula diagram inserted at the view centre and selected — drag to move.',
+       bridgeUnavailable: 'The embedded editor page did not expose the workspace bridge, so panel Save/Build are unavailable. The editor may still work for local editing and export.',
+       stubHint: 'Built-in source stub: Save writes back to the workspace file and Build runs the project figure build script.',
+       editorHint: 'The editor saves to the workspace file. Use Build inside the editor to run the project figure build script.',
+@@ -123,6 +131,11 @@
+       bridgeHint: '“保存到项目”写回原始工作区文件；“构建/真实预览”会先保存，再运行项目构建脚本生成权威渲染。请使用这里的按钮，而不是编辑器自带的下载保存。',
+       visualWarning: '可视化视图是按原图件生成的编辑器专用投影（内联样式垫片、改写坐标与 foreach 列表）；标签位置为近似值，最终以“构建/真实预览”的编译结果为准。部分结构为近似绘制（例如 fsm 自环弧、原始 \\; / \\& 文本）。组件宏（门、DFF/MUX、功能块、图例等）在投影中已展开为显式、成组的 TikZ 图元，可在画布上选中和拖动；保存算法/模板图件时会保存展开后的主体。样式文件会跨项目自动查找。保存只把 tikzpicture 主体写回原始 .tex。',
+       rawFallback: '该图件无法生成可视化投影，因此打开的是原始源码；保存会写回整个 .tex 文件。',
++      formulaDiagram: '公式成图',
++      formulaDiagramHint: '生成公式成图并插入当前图件。',
++      formulaUnavailable: '公式成图插件未启用。请启用“公式成图”插件后重试。',
++      formulaOpenFailed: '无法打开公式成图：',
++      formulaInserted: '公式成图已插入到视图中心并选中，可直接拖动。',
+       bridgeUnavailable: '编辑器页面没有提供工作区桥接接口，面板的保存/构建不可用；编辑器本身仍可用于本地编辑与导出。',
+       stubHint: '内置源码占位页：“保存”写回工作区文件，“构建”运行项目图件构建脚本。',
+       editorHint: '编辑器会直接保存回工作区文件；在编辑器内点击“构建”运行项目图件构建脚本。',
+@@ -402,6 +415,97 @@
+     }
+ 
+     /**
++     * Insert one TikZ fragment into an embedded editor at the view centre.
++     * Payload shape: `{ tikz: string, anchor?: {x:number,y:number}, group?: boolean }`.
++     * The anchor defaults to the origin and grouping defaults to true, matching
++     * the stencil insertion flow. Never throws: failures are normalised to
++     * `{ ok: false, reason }` so the Formula Diagram overlay can show them.
++     * @param {any} editor - embedded editor automation API (`__TIKZ_EDITOR_APP_TEST_API__`).
++     * @param {any} payload - insert request from the Formula Diagram overlay.
++     * @returns {{ok: true} | {ok: false, reason: string}} normalised insert result.
++     */
++    function insertFragmentViaBridge(editor, payload) {
++      try {
++        if (payload === null || typeof payload !== 'object' || typeof payload.tikz !== 'string') {
++          return { ok: false, reason: 'The insert request must contain a TikZ string.' }
++        }
++        if (editor === null || editor === undefined || typeof editor.insertSnippetsAtViewCenter !== 'function') {
++          return { ok: false, reason: 'The embedded editor does not support view-centre insertion.' }
++        }
++        const result = editor.insertSnippetsAtViewCenter([payload.tikz], {
++          anchor: payload.anchor ?? { x: 0, y: 0 },
++          group: payload.group !== false,
++        })
++        if (result === null || result === undefined || result.ok !== true) {
++          const detail = result !== null && typeof result === 'object' && typeof result.reason === 'string' && result.reason !== ''
++            ? result.reason
++            : 'The editor could not insert the snippet.'
++          return { ok: false, reason: detail }
++        }
++        return { ok: true }
++      } catch (failure) {
++        return { ok: false, reason: String(failure?.message ?? failure) }
++      }
++    }
++
++    /**
++     * Build the synchronous global insert handler bound to one ready editor
++     * bridge. This is the function published as `window.__DSH_TIKZ_EDITOR_INSERT__`:
++     * it validates + inserts the fragment, marks the panel dirty when the live
++     * source now differs from the saved baseline, and never throws.
++     * @param {object} hooks - late-bound accessors for the live panel state.
++     * @param {() => any} hooks.getEditor - current editor bridge, or null.
++     * @param {() => string} hooks.getBaseline - source last loaded/saved.
++     * @param {(dirty: boolean) => void} hooks.onDirty - mark the panel dirty.
++     * @param {() => void} hooks.onInserted - clear errors and show a positive note.
++     * @returns {(payload: any) => ({ok: true} | {ok: false, reason: string})} handler.
++     */
++    function createInsertHandler(hooks) {
++      return payload => {
++        let editor = null
++        try {
++          editor = hooks.getEditor()
++        } catch (failure) {
++          return { ok: false, reason: String(failure?.message ?? failure) }
++        }
++        if (editor === null || editor === undefined) {
++          return { ok: false, reason: 'The TikZ editor bridge is not ready.' }
++        }
++        const result = insertFragmentViaBridge(editor, payload)
++        if (result.ok !== true) return result
++        try {
++          if (editor.getSource() !== hooks.getBaseline()) hooks.onDirty(true)
++        } catch {
++          // Dirty display is best-effort; the editor still received the fragment.
++        }
++        try {
++          hooks.onInserted()
++        } catch {
++          // A UI side effect must never turn a successful insertion into a failure.
++        }
++        return { ok: true }
++      }
++    }
++
++    /**
++     * Publish the insert handler as `window.__DSH_TIKZ_EDITOR_INSERT__`.
++     * @param {any} target - the global window object.
++     * @param {Function} handler - the handler to publish.
++     * @returns {() => void} cleanup that removes the handler only while it is still ours.
++     */
++    function exposeInsertApi(target, handler) {
++      target[INSERT_API] = handler
++      return () => {
++        if (target[INSERT_API] !== handler) return
++        try {
++          delete target[INSERT_API]
++        } catch {
++          target[INSERT_API] = undefined
++        }
++      }
++    }
++
++    /**
+      * The TikZ editor main panel: workspace selector, figure list, the
+      * same-origin editor iframe, and — when the embedded editor exposes its
+      * automation API — Save-to-project / Build controls that round-trip through
+@@ -450,6 +554,7 @@
+       const [catalogLoading, setCatalogLoading] = useState(false)
+       const [stencilFilter, setStencilFilter] = useState('')
+       const [stencilNote, setStencilNote] = useState('')
++      const [formulaNote, setFormulaNote] = useState('')
+       const iframeRef = useRef(null)
+       const dirtyRef = useRef(false)
+       dirtyRef.current = dirty
+@@ -461,6 +566,10 @@
+       rootRef.current = root
+       const selectedRef = useRef('')
+       selectedRef.current = selected
++      // Late-bound locale binder for callbacks that must not re-run effects on
++      // every locale change (the global insert API and its transient note).
++      const tRef = useRef(t)
++      tRef.current = t
+       const savingRef = useRef(false)
+       const buildingRef = useRef(false)
+       const saveModeRef = useRef('')
+@@ -502,6 +611,7 @@
+         setStubEditor(false)
+         setBuildState(null)
+         setSaving(false)
++        setFormulaNote('')
+       }, [])
+ 
+       /** Fetch the file list for one root, optionally keeping the current selection. */
+@@ -594,6 +704,30 @@
+       }, [])
+ 
+       /**
++       * Publish `window.__DSH_TIKZ_EDITOR_INSERT__` while an editor bridge is
++       * ready for the selected figure. The Formula Diagram overlay calls it from
++       * its Insert button; unmounting, switching figure or losing the bridge
++       * removes it again — but only if it is still the function we published.
++       */
++      useEffect(() => {
++        if (bridge !== 'ready' || selected === '' || bridgeRef.current === null) return undefined
++        const handler = createInsertHandler({
++          getEditor: () => bridgeRef.current,
++          getBaseline: () => baselineRef.current,
++          onDirty: () => setDirty(true),
++          onInserted: () => {
++            setError('')
++            const note = tRef.current('formulaInserted')
++            setFormulaNote(note)
++            window.setTimeout(() => {
++              setFormulaNote(current => (current === note ? '' : current))
++            }, 6000)
++          },
++        })
++        return exposeInsertApi(window, handler)
++      }, [bridge, selected])
++
++      /**
+        * Attach to an embedded TikZ Editor that exposes its automation API.
+        * The stub page declares a stub meta tag and is left to its own controls.
+        */
+@@ -888,6 +1022,32 @@
+         if (opened === null) setError(t('popupBlocked'))
+       }, [health, root, selected, t, isEditorDirty])
+ 
++      /**
++       * Open the Formula Diagram overlay through the global entry point its
++       * plugin publishes. When that plugin is not enabled the panel shows a
++       * localized error in the existing error strip instead.
++       */
++      const openFormulaDiagram = useCallback(() => {
++        const open = window[FORMULA_OPEN_API]
++        if (typeof open !== 'function') {
++          setError(t('formulaUnavailable'))
++          return
++        }
++        setError('')
++        try {
++          const result = open()
++          // The current host is synchronous; tolerate an async host without
++          // turning an unhandled rejection into a lost error message.
++          if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
++            Promise.resolve(result).catch(failure => {
++              setError(t('formulaOpenFailed') + String(failure?.message ?? failure))
++            })
++          }
++        } catch (failure) {
++          setError(t('formulaOpenFailed') + String(failure?.message ?? failure))
++        }
++      }, [t])
++
+       /** Read the stencil catalog (built-ins + workspace stencils.json5) for the selected workspace. */
+       const loadCatalog = useCallback(async () => {
+         if (root === '') return
+@@ -1131,6 +1291,15 @@
+               : null,
+             bridge === 'ready'
+               ? h('button', { type: 'button', className: 'dsh-tikz-btn', onClick: () => { void buildFigure() }, disabled: busy }, buildPhase === 'running' ? t('building') : t('build'))
++              : null,
++            bridge === 'ready' && selected !== ''
++              ? h('button', {
++                type: 'button',
++                className: 'dsh-tikz-btn',
++                title: t('formulaDiagramHint'),
++                'aria-haspopup': 'dialog',
++                onClick: openFormulaDiagram,
++              }, t('formulaDiagram'))
+               : null),
+           error !== ''
+             ? h('div', { className: 'dsh-tikz-error', role: 'alert' },
+@@ -1255,6 +1424,9 @@
+                         bridge === 'ready'
+                           ? h('div', { className: 'dsh-tikz-note', role: 'note' }, saveMode === 'raw' ? t('rawFallback') : t('visualWarning'))
+                           : null,
++                        formulaNote !== ''
++                          ? h('div', { className: 'dsh-tikz-note', role: 'status' }, formulaNote)
++                          : null,
+                         h('div', { className: 'dsh-tikz-frame-wrap' },
+                           h('iframe', {
+                             ref: iframeRef,
+@@ -1340,7 +1512,10 @@
+     return {
+       inject: ['slots', 'locale', 'layout'],
+       apply,
+-      __internals: { EN, ZH, NS, PANEL_ID, API, PAGE_CSS, PanelGlyph, FoldedPanelRow, TikzEditorPage, api, pickWorkspaceForCwd },
++      __internals: {
++        EN, ZH, NS, PANEL_ID, API, PAGE_CSS, PanelGlyph, FoldedPanelRow, TikzEditorPage, api, pickWorkspaceForCwd,
++        FORMULA_OPEN_API, INSERT_API, insertFragmentViaBridge, createInsertHandler, exposeInsertApi,
++      },
+     }
+   },
+ })

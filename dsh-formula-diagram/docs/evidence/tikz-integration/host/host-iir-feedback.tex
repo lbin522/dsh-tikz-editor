@@ -1,0 +1,38 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]
+% existing host-figure content at the view centre where the fragment is inserted
+\node[draw, rounded corners=1mm, minimum width=34mm, minimum height=8mm] (before) at (-45, 100) {existing host content};
+\node[draw, rounded corners=1mm, minimum width=34mm, minimum height=8mm] (after) at (45, -60) {existing host content};
+% ---- inserted by the TikZ editor (window.__DSH_TIKZ_EDITOR_INSERT__), wrapped in a scope ----
+\begin{scope}
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (-10.8, -4.8) -- (-10.8, -10.08) -- (-9.6, -10.08) -- (-9.6, -22.08) -- (-6.72, -22.08);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-9, -23.232) -- (-6.72, -22.08) -- (-9, -20.928);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (-4.56, 44.16) -- (-4.56, 38.88) -- (-8.808, 38.88) -- (-8.808, 31.344);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-9.96, 33.624) -- (-8.808, 31.344) -- (-7.656, 33.624);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (17.28, -22.08) -- (23.52, -22.08) -- (23.52, 38.88) -- (-1.032, 38.88) -- (-1.032, 31.344);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-2.184, 33.624) -- (-1.032, 31.344) -- (0.12, 33.624);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (-20.88, 44.16) -- (-20.88, 14.4) -- (-14.688, 14.4) -- (-14.688, 6.864);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-15.84, 9.144) -- (-14.688, 6.864) -- (-13.536, 9.144);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (-4.92, 19.68) -- (-4.92, 14.4) -- (-6.912, 14.4) -- (-6.912, 6.864);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-8.064, 9.144) -- (-6.912, 6.864) -- (-5.76, 9.144);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , rounded corners=0.8mm] (-10.8, -4.8) -- (-10.8, -10.08) -- (-12, -10.08) -- (-12, -44.16);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-13.152, -41.88) -- (-12, -44.16) -- (-10.848, -41.88);
+\fill[black] (-10.8, -10.08) circle [radius=0.864mm];
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\fontsize{15.023}{18.328}\selectfont] at (-20.88, 48.12) {$x$};
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\fontsize{15.023}{18.328}\selectfont] at (-4.56, 48.12) {$a$};
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , fill=white, rounded corners=1.2mm] (-6.72, -16.32) rectangle (17.28, -32.64);
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round] (-6.72, -26.602) -- (-4.08, -28.234) -- (-6.72, -29.866) -- cycle;
+\node[anchor=west, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{10.243}{12.496}\selectfont] at (-3.36, -22.08) {D};
+\node[anchor=east, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{10.243}{12.496}\selectfont] at (13.92, -22.08) {Q};
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{7.853}{9.581}\selectfont] at (-0.48, -28.234) {clk};
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , fill=white] (-4.92, 26.16) circle [radius=6.48mm];
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{13.657}{16.662}\selectfont] at (-4.92, 26.16) {$\times$};
+\draw[line width=1.3pt, draw=black, line cap=round, line join=round , fill=white] (-10.8, 1.68) circle [radius=6.48mm];
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{13.657}{16.662}\selectfont] at (-10.8, 1.68) {$+$};
+\node[anchor=center, inner sep=0pt, outer sep=0pt, align=center, text=black, font=\sffamily\fontsize{15.023}{18.328}\selectfont] at (-12, -48.12) {y[n]};
+\end{scope}
+\draw[->] (-70, 100) -- (-63, 100);
+\end{tikzpicture}
+\end{document}

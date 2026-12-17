@@ -1,0 +1,7 @@
+# local test scratch and generated previews that are not deliverables
+tests/.tmp/
+node_modules/
+*.log
+.scratch/
+.DS_Store
+coverage/

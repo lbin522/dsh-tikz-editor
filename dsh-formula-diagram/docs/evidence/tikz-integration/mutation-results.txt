@@ -1,0 +1,29 @@
+A-no-expose :: ℹ pass 19 / ℹ fail 4
+    ✖ panel: cleanup on bridge loss, re-exposure on reattach, and only-if-ours on unmount
+    ✖ panel: gating before the bridge is ready
+    ✖ panel: insert failures are returned as {ok:false, reason} and do not set dirty/note
+    ✖ panel: window.__DSH_TIKZ_EDITOR_INSERT__ inserts, marks dirty, and shows a transient note
+B-no-dirty :: ℹ pass 22 / ℹ fail 1
+    ✖ panel: window.__DSH_TIKZ_EDITOR_INSERT__ inserts, marks dirty, and shows a transient note
+C-group-default :: ℹ pass 19 / ℹ fail 4
+    ✖ createInsertHandler: success marks dirty only when the live source differs from the baseline
+    ✖ insertFragmentViaBridge: defaults anchor to the origin, groups by default, returns exactly {ok:true}
+    ✖ insertFragmentViaBridge: forwards anchor and group verbatim
+    ✖ panel: window.__DSH_TIKZ_EDITOR_INSERT__ inserts, marks dirty, and shows a transient note
+D-anchor-default :: ℹ pass 19 / ℹ fail 4
+    ✖ createInsertHandler: success marks dirty only when the live source differs from the baseline
+    ✖ insertFragmentViaBridge: defaults anchor to the origin, groups by default, returns exactly {ok:true}
+    ✖ insertFragmentViaBridge: forwards anchor and group verbatim
+    ✖ panel: window.__DSH_TIKZ_EDITOR_INSERT__ inserts, marks dirty, and shows a transient note
+E-button-always :: ℹ pass 21 / ℹ fail 2
+    ✖ panel: cleanup on bridge loss, re-exposure on reattach, and only-if-ours on unmount
+    ✖ panel: gating before the bridge is ready
+F-cleanup-no-owner-check :: ℹ pass 21 / ℹ fail 2
+    ✖ exposeInsertApi: publishes under the contract name and cleanup removes only its own function
+    ✖ panel: cleanup on bridge loss, re-exposure on reattach, and only-if-ours on unmount
+G-open-disabled :: ℹ pass 22 / ℹ fail 1
+    ✖ panel: formula button opens the overlay or reports a localized error
+H-no-cleanup :: ℹ pass 21 / ℹ fail 2
+    ✖ panel: cleanup on bridge loss, re-exposure on reattach, and only-if-ours on unmount
+    ✖ panel: gating before the bridge is ready
+DONE

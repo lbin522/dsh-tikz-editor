@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Formula diagram">
+  <rect width="64" height="64" rx="14" fill="#1f2a44"/>
+  <g fill="none" stroke="#8fb3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 9v8M18 33v9"/>
+    <path d="M25.5 24h6.5"/>
+    <path d="M46 22h5M48.5 22v14"/>
+  </g>
+  <g fill="#eaf1ff">
+    <circle cx="18" cy="9" r="2.6"/>
+    <circle cx="49" cy="39" r="2.6" fill="#8fb3ff"/>
+  </g>
+  <circle cx="18" cy="25" r="8" fill="#1f2a44" stroke="#ffffff" stroke-width="2.8"/>
+  <path d="M13.5 20.5l9 9M22.5 20.5l-9 9" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <g>
+    <rect x="30" y="13" width="26" height="18" rx="4" fill="#eaf1ff"/>
+    <path d="M34 18h4M48 18h4" stroke="#1f2a44" stroke-width="2" stroke-linecap="round"/>
+    <path d="M37 26h8" stroke="#2f6fed" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M34 25.5l4-2.6v5.2z" fill="#1f2a44"/>
+  </g>
+  <g fill="none" stroke="#eaf1ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 33v4h19"/>
+    <path d="M49 36v-2"/>
+  </g>
+  <g>
+    <rect x="31" y="41" width="24" height="14" rx="4" fill="#eaf1ff"/>
+    <path d="M36 46h6M49 46h1.5" stroke="#1f2a44" stroke-width="2" stroke-linecap="round"/>
+    <path d="M44 49l3 3-3 3z" fill="#2f6fed"/>
+  </g>
+  <path d="M18 37v-4M43 22l4 0" fill="none" stroke="#8fb3ff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

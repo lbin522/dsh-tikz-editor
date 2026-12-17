@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 378" width="142" height="378" role="img" aria-label="Formula diagram">
+<title>Formula diagram</title>
+<desc>Signal-flow block diagram: inputs x; outputs y.</desc>
+<rect class="fd-paper" x="0" y="0" width="142" height="378" fill="#ffffff"/>
+<g class="fd-nodes">
+<g class="fd-node fd-input" data-node-id="n1" role="img" aria-label="x"><title>x</title><text x="35" y="48.42" text-anchor="middle" font-family="&#39;STIX Two Math&#39;, &#39;STIXGeneral&#39;, &#39;Liberation Serif&#39;, &#39;Times New Roman&#39;, serif" font-weight="400" font-style="italic" fill="#111111" font-size="22"><tspan dy="0" font-size="22">x</tspan></text></g>
+<g class="fd-node fd-const-source" data-node-id="n2" role="img" aria-label="2"><title>2</title><text x="102.5" y="46.98" text-anchor="middle" font-family="&#39;Open Sans&#39;, &#39;Noto Sans&#39;, &#39;Segoe UI&#39;, &#39;DejaVu Sans&#39;, sans-serif" font-weight="500" font-style="normal" fill="#111111" font-size="18"><tspan dy="0" font-size="18">2</tspan></text></g>
+<g class="fd-node fd-op" data-node-id="n3" role="img" aria-label="multiplier"><title>×</title><circle cx="69" cy="144" r="27" fill="#ffffff" stroke="#111111" stroke-width="2.2"/><path class="fd-symbol" d="M 59.28 134.28 L 78.72 153.72 M 59.28 153.72 L 78.72 134.28" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="fd-node fd-op" data-node-id="n4" role="img" aria-label="adder"><title>+</title><circle cx="85" cy="246" r="27" fill="#ffffff" stroke="#111111" stroke-width="2.2"/><path class="fd-symbol" d="M 75.28 246 L 94.72 246 M 85 236.28 L 85 255.72" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="fd-node fd-output" data-node-id="__out_0" role="img" aria-label="y"><title>y</title><text x="85" y="345.42" text-anchor="middle" font-family="&#39;Open Sans&#39;, &#39;Noto Sans&#39;, &#39;Segoe UI&#39;, &#39;DejaVu Sans&#39;, sans-serif" font-weight="500" font-style="normal" fill="#111111" font-size="22"><tspan dy="0" font-size="22">y</tspan></text></g>
+</g>
+<g class="fd-wires">
+<g class="fd-wire" data-wire-id="w0" data-feedback="false"><path class="fd-wire-line" d="M 102.5 54.5 L 102.5 87 Q 102.5 91 98.5 91 L 56.8 91 Q 52.8 91 52.8 95 L 52.8 122.4" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fd-arrowhead" d="M 48 112.9 L 52.8 122.4 L 57.6 112.9" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="fd-wire" data-wire-id="w1" data-feedback="false"><path class="fd-wire-line" d="M 35 57 L 35 75 Q 35 79 39 79 L 81.2 79 Q 85.2 79 85.2 83 L 85.2 122.4" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fd-arrowhead" d="M 80.4 112.9 L 85.2 122.4 L 90 112.9" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="fd-wire" data-wire-id="w2" data-feedback="false"><path class="fd-wire-line" d="M 69 171 L 69 192.9 Q 69 193 68.9 193 L 68.85 193 Q 68.8 193 68.8 193.05 L 68.8 224.4" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fd-arrowhead" d="M 64 214.9 L 68.8 224.4 L 73.6 214.9" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="fd-wire" data-wire-id="w3" data-feedback="false"><path class="fd-wire-line" d="M 85 273 L 85 321" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fd-arrowhead" d="M 80.2 311.5 L 85 321 L 89.8 311.5" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g class="fd-junctions">
+</g>
+<g class="fd-constants">
+<g class="fd-constant" data-node-id="n4" data-port="1" role="img" aria-label="3"><title>3</title><path class="fd-const-stub" d="M 101.2 206.4 L 101.2 224.4" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fd-arrowhead" d="M 96.4 214.9 L 101.2 224.4 L 106 214.9" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="112.42" y="214.7" text-anchor="middle" font-family="&#39;Open Sans&#39;, &#39;Noto Sans&#39;, &#39;Segoe UI&#39;, &#39;DejaVu Sans&#39;, sans-serif" font-weight="500" font-style="normal" fill="#111111" font-size="18">3</text></g>
+</g>
+</svg>
