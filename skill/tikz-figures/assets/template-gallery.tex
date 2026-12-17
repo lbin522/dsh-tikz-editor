@@ -1,0 +1,130 @@
+%!TITLE: 图元库总览（icfig / icblocks / lineart / icpatterns）
+%!DESC: 设计系统全部图元的视觉验收页：编辑风格块/端口/总线/分区、逻辑门族/传输门/MUX、触发器与锁存器、DFG 数据流图元、I/O 端口、状态行、位域图。改库后必跑。
+%!PREFIX: fig-gallery
+% gallery.tex — 图元库验收页（回归测试：新增宏必须在此出现一次）
+\documentclass[border=0pt]{standalone}
+\usepackage{icfig}
+\usepackage{lineart}
+\usepackage{icpatterns}
+\begin{document}
+\begin{tikzpicture}[ic-fig, x=1mm, y=1mm]
+
+%% ═══════════ A · 编辑风格图元（icblocks）═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,38) {A · editorial components};
+
+\node[ic-reg] (ga) at (0,0) {\icname{寄存器组}\\[1.1pt]\icsub{24 FF}};
+\node[ic-backend, right=18mm of ga] (gb) {\icname{组合逻辑}\\[1.1pt]\icsub{AND/XOR}};
+\node[ic-shared, right=18mm of gb] (gc) {\icname{共享乘法器}\\[1.1pt]\icsub{4 拍分时}};
+
+\draw[ic-data] (ga) -- node[ic-elabel]{DATA} (gb);
+\draw[ic-data] (gb) -- node[ic-elabel]{PROD} (gc);
+\icportin{gpin}{ga}{i\_data[14:0]}
+\icbusout{gc}{o\_data[4:0],o\_valid}
+
+\begin{scope}[on background layer]
+  \iczone{gzone}{(ga)(gb)(gc)}
+\end{scope}
+\iczonelabel{gzone}{A \icsep{} BLOCKS \icsep{} PORTS \icsep{} BUS}
+\icfigtitle{gzone}{figure\_title}{LEFT TECHNICAL LINE \icsep{} N=19 / S=20}
+\icrightnote{gzone}{RIGHT NOTE \icsep{} 10 PORTS}
+
+%% ═══════════ B · 逻辑门族 / 三态 / 传输门 / I-O 标签 ═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,-46) {B · logic gates（ANSI）};
+
+\begin{scope}[shift={(0,-64)}]
+  \lgand{ga}{0}{0}      \node[llabel, anchor=north] at (0,-7) {AND};
+  \lgor{go}{26}{0}      \node[llabel, anchor=north] at (26,-7) {OR};
+  \lgxor{gx}{52}{0}     \node[llabel, anchor=north] at (52,-7) {XOR};
+  \lgnand{gn}{78}{0}    \node[llabel, anchor=north] at (78,-7) {NAND};
+  \lgnor{gr}{104}{0}    \node[llabel, anchor=north] at (104,-7) {NOR};
+  \lgnxor{gq}{130}{0}   \node[llabel, anchor=north] at (130,-7) {XNOR};
+\end{scope}
+
+\begin{scope}[shift={(0,-96)}]
+  \lginv{gi}{0}{0}      \node[llabel, anchor=north] at (0,-7) {NOT};
+  \lgbuf{gb}{26}{0}     \node[llabel, anchor=north] at (26,-7) {BUF};
+  \lgtri{gt}{52}{0}     \node[llabel, anchor=north] at (52,-14) {TRI (en)};
+  \lgtg{gg}{78}{0}      \node[llabel, anchor=north] at (78,-14) {TG (C/$\bar{C}$)};
+  \lmux{gm}{112}{0}     \node[llabel, anchor=north] at (112,-14) {MUX};
+
+  \lportin{pi}{142}{0}{IN}
+  \draw[lwire] (pi-conn) -- ++(6,0);
+  \node[llabel, anchor=north] at (148,-14) {PORT IN};
+  \lportout{po}{172}{0}{OUT}
+  \draw[lwire] (po-conn) -- ++(-6,0);
+  \node[llabel, anchor=north] at (178,-14) {PORT OUT};
+  \lportinout{px}{200}{0}{IO}
+  \draw[lwire] (px-connl) -- ++(-6,0);
+  \draw[lwire] (px-connr) -- ++(6,0);
+  \node[llabel, anchor=north] at (206,-14) {PORT IO};
+\end{scope}
+
+%% ═══════════ C · 触发器 / 锁存器族 ═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,-134) {C · flip-flops / latches};
+
+\begin{scope}[shift={(0,-170)}]
+  \ldff{fa}{0}{0}
+  \node[llabel, anchor=north] at (0,-20) {DFF \quad (D/Clk/SET/CLR/Q/Q̄)};
+  \ldffe{fb}{56}{0}
+  \node[llabel, anchor=north] at (56,-20) {DFF + EN};
+  \ldlatch{fc}{112}{0}
+  \node[llabel, anchor=north] at (112,-20) {Latch \quad (D/EN/Q/Q̄)};
+\end{scope}
+
+%% ═══════════ D · DFG / 数据流图元 ═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,-208) {D · dataflow (DFG) primitives};
+
+\begin{scope}[shift={(0,-238)}]
+  \ldfgop{dop}{0}{0}{Mult-mod}
+  \ldfgadd{da}{30}{0}
+  \ldfgmul{dm}{52}{0}
+  \ldfgdelay{dz}{76}{0}{$z^{-1}$}
+  \ldfgdelay{dd}{94}{0}{D}
+  \ldfgconst{dc}{114}{0}{$c_0$}
+  \ldfgconstd{dd2}{136}{0}{1}
+  \ldfgfork{df}{158}{0}
+  \lmux{dmx}{182}{0}
+  \node[llabel, anchor=north] at (0,-9) {operator};
+  \node[llabel, anchor=north] at (30,-9) {add};
+  \node[llabel, anchor=north] at (52,-9) {mul};
+  \node[llabel, anchor=north] at (76,-9) {delay};
+  \node[llabel, anchor=north] at (94,-9) {delay D};
+  \node[llabel, anchor=north] at (114,-9) {const};
+  \node[llabel, anchor=north] at (136,-9) {const diamond};
+  \node[llabel, anchor=north] at (158,-9) {fork};
+  \node[llabel, anchor=north] at (182,-14) {MUX (reuse)};
+\end{scope}
+
+%% ═══════════ E · 状态机模式（icpatterns）═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,-268) {E · state-machine pattern};
+
+\begin{scope}[shift={(0,-294)}]
+  \icstatesreset
+  \icstate[st-idle]{sIDLE}{\icstatehead{IDLE}{000}\\[2pt]\icstatedesc{复位态}\\[1pt]\icstatedesc{o\_ready=1}}
+  \icstate{sRUN}{\icstatehead{RUN}{001}\\[2pt]\icstatedesc{执行中}\\[1pt]\icstatedesc{cnt 0..7}}
+  \icstate{sDONE}{\icstatehead{DONE}{010}\\[2pt]\icstatedesc{完成}\\[1pt]\icstatedesc{置 o\_valid}}
+  \draw[trans] (sIDLE.east) -- (sRUN.west);
+  \node[elabel] at (31,17.5) {start \& ready};
+  \draw[trans] (sRUN.east) -- node[elabel, above=1.2pt]{cnt == 7} (sDONE.west);
+  \draw[trans] (sDONE.south) -- (sDONE.south |- 0,-22) -- (sIDLE.south |- 0,-22) -- (sIDLE.south);
+  \node[elabel] at (62,-19.2) {always};
+\end{scope}
+
+%% ═══════════ F · 位域图模式 ═══════════
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries\color{icink}]
+  at (-34,-348) {F · bit-field pattern};
+\icbitfield{-25}{-366}{15/12/type, 11/8/data, 7/4/err, 3/0/reserved}
+
+%% ── 页脚 ──
+\node[anchor=west, font=\fontsize{6.8}{8.6}\selectfont, text=icsoft] at (-34,-388)
+  {gallery 即回归测试：新增/修改图元宏后必须在本页出现一次，并执行 sh build.sh gallery；
+   editorial 见 icfig/icblocks，线稿/门级/DFG 见 lineart，模式见 icpatterns};
+
+\icpaperbackground[6mm]
+\end{tikzpicture}
+\end{document}

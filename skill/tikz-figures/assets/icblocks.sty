@@ -1,0 +1,69 @@
+%% icblocks.sty — IC 图件语义图元（编辑风格，依赖 icfig.sty）
+%% 提供：语义角色样式别名、块宏、端口宏、总线引出宏、分区/页眉宏。
+%% 用法示例见 src/gallery.tex。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icblocks}[2026/12/10 v0.1 editorial block components]
+
+\RequirePackage{icfig}
+
+%% ───────────────── 语义角色样式（角色 → 视觉样式；改视觉只改 icfig）─────────────────
+\tikzset{
+  ic-reg/.style={ic-store},    % 寄存器组（时序）
+  ic-cnt/.style={ic-store},    % 计数器
+  ic-fsm/.style={ic-store},    % 状态机
+  ic-mem/.style={ic-store},    % 存储/阵列
+  ic-mux/.style={ic-backend},  % 选择/路由（组合）
+  ic-add/.style={ic-backend},  % 加法/异或网络
+  ic-cmp/.style={ic-backend},  % 比较/判决
+  ic-hs/.style={ic-backend},   % 握手/控制
+  ic-shared/.style={ic-focal}, % 共享资源（全图唯一焦点）
+}
+
+%% ───────────────── 块 ─────────────────
+%% \icblk[样式]{id}{块名}{子标签}         两行块
+%% \icblkii[样式]{id}{块名}{子标签1}{子标签2}  三行块
+\newcommand{\icblk}[4][ic-store]{%
+  \node[#1] (#2) {\icname{#3}\\[1.1pt]\icsub{#4}};}
+\newcommand{\icblkii}[5][ic-store]{%
+  \node[#1] (#2) {\icname{#3}\\[1.1pt]\icsub{#4}\\[0.5pt]\icsub{#5}};}
+
+%% ───────────────── 端口 ─────────────────
+%% \icportin[箭头样式]{id}{目标节点}{端口名}   左侧输入（默认 ic-data）
+%% \icportout[箭头样式]{id}{目标节点}{端口名}  右侧输出
+\newcommand{\icportin}[4][ic-data]{%
+  \node[ic-port, anchor=east] (#2) at ([xshift=-8mm]#3.west) {#4};%
+  \draw[#1] (#2.east) -- (#3.west);}
+\newcommand{\icportout}[4][ic-data]{%
+  \node[ic-port, anchor=west] (#2) at ([xshift=9mm]#3.east) {#4};%
+  \draw[#1] (#3.east) -- (#2.west);}
+
+%% ───────────────── 总线引出（一根总线 + 竖脊 + 字段标签）─────────────────
+%% \icbusout{节点}{字段1,字段2,...}
+\newcommand{\icbusout}[2]{%
+  \coordinate (#1-bus) at ([xshift=9mm, yshift=-3mm]#1.east);%
+  \draw[ic-bus] ($(#1.east)+(0,-3mm)$) -- (#1-bus);%
+  \def\icb@n{1}%
+  \foreach \icb@lab [count=\icb@i] in {#2} {%
+    \pgfmathsetmacro{\icb@dy}{-3.2*(\icb@i-1)}%
+    \draw[draw=icmuted, line width=0.45pt]
+      ($(#1-bus)+(0,\icb@dy mm)$) -- ++(3mm,0);%
+    \node[ic-port, anchor=west] at ($(#1-bus)+(3mm,\icb@dy mm)$) {\icb@lab};%
+    \xdef\icb@n{\icb@i}%
+  }%
+  \pgfmathsetmacro{\icb@last}{-3.2*(\icb@n-1)}%
+  \draw[draw=icmuted, line width=0.45pt] (#1-bus) -- ++(0,\icb@last mm);}
+
+%% ───────────────── 分区 / 页眉 ─────────────────
+%% 必须在 [on background layer] 作用域内调用 \iczone
+%% \iczone{id}{(a)(b)(c)}   \iczonelabel{id}{TEXT}
+\newcommand{\iczone}[2]{%
+  \node[ic-zone, fit=#2, inner sep=5mm] (#1) {};}
+\newcommand{\iczonelabel}[2]{%
+  \node[ic-zonelabel] at ([xshift=2.5mm, yshift=-2.5mm]#1.north west) {#2};}
+
+%% \icfigtitle{分区节点}{标题}{技术行}   \icrightnote{分区节点}{右对齐技术行}
+\newcommand{\icfigtitle}[3]{%
+  \node[ic-title, anchor=west] (figtitle) at ([yshift=15mm]#1.north west) {#2};%
+  \node[ic-hdr, anchor=west] (hdrl) at ([yshift=-6mm]figtitle.south west) {#3};}
+\newcommand{\icrightnote}[2]{%
+  \node[ic-hdrr, anchor=east] at (hdrl.north east -| #1.north east) {#2};}

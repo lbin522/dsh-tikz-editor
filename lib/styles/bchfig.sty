@@ -1,0 +1,29 @@
+%% bchfig.sty — bch15_5 R3 图件辅助样式（依赖 icfig / icblocks / icwire）
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bchfig}[2026/12/15 bch15_5 R3 figure helpers]
+\RequirePackage{icfig}
+\RequirePackage{icblocks}
+\RequirePackage{icwire}
+\tikzset{
+  bx/.style={draw=icmuted, line width=0.5pt, rounded corners=1.4pt, fill=icpaper,
+    align=center, inner xsep=2.6pt, inner ysep=2pt,
+    font=\fontsize{7.0}{8.4}\selectfont, text=icink},
+  rg/.style={bx, fill=icpaperii},
+  opb/.style={bx, fill=icbodytint},
+  focl/.style={bx, draw=icaccent, line width=0.8pt, fill=icaccenttint},
+  w0/.style={draw=icmuted, line width=0.55pt},
+  wa/.style={draw=icmuted, line width=0.55pt, -{Stealth[length=1.45mm,width=1.05mm]}},
+  wb/.style={draw=icmuted, line width=1.05pt, -{Stealth[length=1.55mm,width=1.2mm]}},
+  wb0/.style={draw=icmuted, line width=1.05pt},
+  lc/.style={draw=icsoft, line width=0.8pt, dash pattern=on 0.35pt off 1.9pt,
+    line cap=round, -{Stealth[length=1.2mm,width=0.85mm]}},
+  lc0/.style={draw=icsoft, line width=0.8pt, dash pattern=on 0.35pt off 1.9pt,
+    line cap=round},
+  pin/.style={font=\ttfamily\fontsize{6.2}{7.4}\selectfont, text=icink, inner sep=1pt},
+  lbl/.style={font=\ttfamily\fontsize{5.6}{6.6}\selectfont, text=icsoft,
+    inner sep=1pt, fill=icpaper, rounded corners=0.6pt},
+  eqn/.style={font=\ttfamily\fontsize{6.0}{7.3}\selectfont, text=icink,
+    align=left, inner sep=1.4pt, fill=icpaper, draw=icrule, rounded corners=1.5pt},
+  note/.style={font=\fontsize{6.2}{7.6}\selectfont, text=icsoft, align=left, inner sep=1pt},
+  nw/.style={font=\fontsize{6.2}{7.6}\selectfont, text=icsoft, align=center, inner sep=1pt},
+}

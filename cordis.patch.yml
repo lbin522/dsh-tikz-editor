@@ -1,0 +1,27 @@
+# Bundle patch for @local/tikz-editor.
+#
+# The single row mounts both halves. All config fields are optional; the
+# values below are the defaults, shown so the user can see and override them
+# in the profile's cordis.patch.yml (a matching override replaces the whole
+# config, so copy every field you want to keep).
+- insert:
+    - id: tikz-editor
+      name: '@local/tikz-editor'
+      config:
+        # URL path of the editor build (must end with "/"). The patched TikZ
+        # Editor web build in ./editor-dist has Vite base /editor/web/, so it is
+        # mounted there unchanged. (The plumbing stub lives in ./editor and is
+        # used only when editorPath is set to /x-tikz-editor/editor/.)
+        editorPath: /editor/web/
+        # Editor build directory, relative to the plugin directory (or
+        # absolute). ./editor-dist is the patched CJK-capable TikZ Editor web
+        # build vendored into this bundle; the generic tile is ./editor.
+        editorDir: ./editor-dist
+        # Python interpreter for the fixed, vendored visual-projection script
+        # (lib/visual/project.py). Never supplied by a request.
+        pythonPath: python3
+        # Figure build script, relative to the selected workspace root.
+        buildScript: design_solution/figures/tikz/build_fig.sh
+        buildTimeoutMs: 120000
+        # Extra roots allowed beside registered workspaces (empty = registry only).
+        extraRoots: []

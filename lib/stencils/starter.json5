@@ -1,0 +1,23 @@
+// TikZ 图元库 — 用户自定义图元（编辑器侧栏「添加自定义图元」会写回此文件）。
+// 这是 JSON5：支持 // 注释、尾逗号、单引号字符串、不带引号的键名；可手工编辑。
+// 每条图元：{ id?, name, category?, description?, glyph?, anchor?: {x,y}, tikz }
+//   tikz 为图内的显式 TikZ 语句（\draw / \node / \fill 等，可含多条语句），不要写导言区；
+//   也可以直接粘贴一个完整的 tikzpicture，保存时会自动只取其中的语句。
+//   anchor 是图元参考点在画布世界坐标（pt）中的位置，默认 (0,0)：图元以原点为中心绘制时不用填；
+//   从编辑器「从当前选中内容填入」保存时会自动记录选区中心。
+//   category 可用内置分类 basic / gates / sequential / datapath，或任意新分类（在 categories 里起中文名）。
+//   编辑器侧栏每项右侧的 × 可删除自定义图元（只删本文件条目，不影响图件源码）。
+{
+  "categories": {
+    "my": "我的图元"
+  },
+  "stencils": [
+    {
+      "id": "my-example-block",
+      "name": "示例：我的功能块",
+      "category": "my",
+      "description": "示例自定义图元（可点 × 删除）：20×9 圆角块，左 D 输入、右 Q 输出。",
+      "tikz": "\\draw[draw=black, fill=white, line width=0.85pt, rounded corners=1.6pt] (-10,-4.5) rectangle (10,4.5);\n\\draw[draw=black, line width=0.85pt] (-14,2.2) -- (-10,2.2);\n\\draw[draw=black, line width=0.85pt] (10,2.2) -- (14,2.2);\n\\node[font=\\scriptsize] at (0,0) {MY BLOCK};\n\\node[font=\\scriptsize, anchor=west] at (-9.3,2.2) {D};\n\\node[font=\\scriptsize, anchor=east] at (9.3,2.2) {Q};"
+    }
+  ]
+}

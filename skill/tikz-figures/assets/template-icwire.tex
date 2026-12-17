@@ -1,0 +1,46 @@
+%!TITLE: icwire 最小示例：端口锚点接线
+%!DESC: 源寄存器、运算、目的寄存器之间的数据线、总线、分接点与端口短线，全部用 icwire 宏按节点锚点接线，不写裸坐标
+%!PREFIX: icwire-min
+% 最小示例（tikz-figures 资产）：sh build.sh template-icwire
+% 依赖：icfig（语义色 / 线型）+ icwire；icwire 单独加载也能用（黑色线、stealth 箭头）。
+% 约定：实线 = 数据；圆点 = 同一网络上的分接点；引脚落在边的中段（距角点 ≥ 1 mm）。
+\documentclass[border=0pt]{standalone}
+\usepackage{icfig}
+\usepackage{icwire}
+\begin{document}
+\begin{tikzpicture}[ic-fig, x=1mm, y=1mm]
+\node[ic-store, minimum width=26mm, minimum height=11mm, inner sep=0pt] (src) at (0,0) {\icname{源寄存器}};
+\node[ic-backend, minimum width=26mm, minimum height=14mm, inner sep=0pt] (alu) at (44,10) {\icname{运算}};
+\node[ic-store, minimum width=26mm, minimum height=11mm, inner sep=0pt] (dst) at (88,0) {\icname{目的寄存器}};
+
+%% 引脚：\icpin{节点}{引脚名}{边}{偏移mm} —— 之后写 \icwire{src}{q}{...} 或直接 (src-q)
+\icpin{src}{q}{east}{0}
+\icpin{alu}{a}{west}{3}
+\icpin{alu}{b}{west}{-3}
+\icpin{alu}{y}{east}{0}
+\icpin{dst}{d}{west}{0}
+\icpin{dst}{q}{east}{0}
+
+%% 端口：坐标被命名为 pi / po，之后可当节点用
+\icport{(src.west)}{pi}{in}{i\_d[11:0]}
+\icport{(dst.east)}{po}{out}{o\_q[11:0]}
+
+%% 数据线：两端都在 east / west 且不同行时，单个 L 形一定有一段贴着边框
+%% → 先横到两框之间的中转点（两端同行，自动走直线），再 route=vh（先竖后横）横着接入引脚
+\coordinate (k1) at ($(src-q)!0.5!(alu-a |- src-q)$);
+\icwire[style=ic-data]{src}{q}{k1}{}
+\icwire[style=ic-data, route=vh, w=12]{k1}{}{alu}{a}
+%% 分接点：在已有线段上取一点（锚点派生坐标），画圆点并命名；再用 route=vh 接到另一个引脚
+\coordinate (t) at ($(src-q)!0.25!(k1)$);
+\ictap{(t)}{sp}
+\icwire[style=ic-data, route=vh, label={旁路}, w=12, labpos=0.75]{sp}{}{alu}{b}
+%% 总线：bus 线型 + 位宽；同样经中转点
+\coordinate (k2) at ($(alu-y)!0.5!(dst-d |- alu-y)$);
+\icbus{alu}{y}{k2}{}{12}
+\icwire[style=bus, route=vh]{k2}{}{dst}{d}
+%% 只要圆点（不命名）
+\icdot{($(dst-q)!0.5!(po)$)}
+
+\icpaperbackground[6mm]
+\end{tikzpicture}
+\end{document}

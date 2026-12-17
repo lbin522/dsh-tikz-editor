@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TikZ 图编辑器 — 独立窗口</title>
+  <link rel="stylesheet" href="./popout.css">
+</head>
+<body>
+  <div id="app">
+    <header id="bar">
+      <div class="brand">TikZ 图编辑器 <span class="badge">独立窗口</span></div>
+      <label class="picker"><span>图件</span><select id="fileSelect" aria-label="图件" disabled></select></label>
+      <span id="dirty" class="dirty" hidden>● 未保存</span>
+      <span class="spacer"></span>
+      <button id="paletteBtn" type="button" class="btn" title="收起图元库侧栏">图元库 ◀</button>
+      <button id="layoutBtn" type="button" class="btn" disabled title="在「专注画布」和「默认布局（源码 + 检查器）」之间切换">专注画布</button>
+      <button id="saveBtn" type="button" class="btn" disabled>保存到项目</button>
+      <button id="buildBtn" type="button" class="btn primary" disabled>构建 / 真实预览</button>
+    </header>
+    <div id="status" role="status" hidden></div>
+    <main id="stage">
+      <aside id="palette" aria-label="图元库">
+        <div class="pal-head">
+          <strong class="pal-title">图元库</strong>
+          <span id="palCount" class="pal-count" aria-hidden="true"></span>
+          <span class="spacer"></span>
+          <button id="palRefresh" type="button" class="pal-icon" title="重新读取图元库（含工作区 JSON5）">↻</button>
+          <button id="palHide" type="button" class="pal-icon" title="收起图元库侧栏">◀</button>
+        </div>
+        <div class="pal-actions">
+          <button id="palSelBtn" type="button" class="pal-action primary" disabled title="把画布上当前选中的内容（图元或组，含命名连接点）存为自定义图元：自动填入代码、锚点与四向连接点，确认名称后保存">＋ 将选中内容存为图元</button>
+        </div>
+        <p class="pal-tip">点击图元即插入到视图中心并选中，可直接拖动；组内子图元可单击进入后再选。<br><strong>连线：</strong>工具栏 Line (L) / Arrow (A) 拖到图元端口的连接点（锚点）会吸附，移动图元组时连线自动跟随。选中画布上的图元后点上方「＋ 将选中内容存为图元」可添加自己的图元。</p>
+        <div class="pal-search-wrap">
+          <input id="palSearch" type="search" placeholder="搜索图元：名称 / 说明 / 分类" aria-label="搜索图元" autocomplete="off">
+        </div>
+        <div id="palList" class="pal-list" role="list" aria-label="图元列表"></div>
+        <details id="palAdd" class="pal-add">
+          <summary>＋ 添加自定义图元</summary>
+          <form id="palForm" class="pal-form" novalidate>
+            <label class="pal-field"><span>名称</span>
+              <input id="stName" name="name" type="text" maxlength="60" required placeholder="例如：我的 4:1 MUX">
+            </label>
+            <label class="pal-field"><span>分类</span>
+              <select id="stCategory" name="category"></select>
+            </label>
+            <label class="pal-field" id="stNewCatRow" hidden><span>新分类名称</span>
+              <input id="stNewCat" name="newCategory" type="text" maxlength="40" placeholder="例如：我的数据通路">
+            </label>
+            <label class="pal-field"><span>说明 <em>（可选）</em></span>
+              <input id="stDesc" name="description" type="text" maxlength="240" placeholder="一句话说明端口/尺寸，方便以后查找">
+            </label>
+            <label class="pal-field"><span>TikZ 代码 <em>（图内显式语句，不要导言区）</em></span>
+              <textarea id="stTikz" name="tikz" rows="6" spellcheck="false" required placeholder="\draw[draw=black, fill=white, line width=0.85pt] (-5,-3) rectangle (5,3);&#10;\node[font=\scriptsize] at (0,0) {MY};"></textarea>
+            </label>
+            <label class="pal-check"><input id="stAutoAnchors" type="checkbox" checked> 从选区填入时自动追加四向连接点 <code>sel-north / sel-east / sel-south / sel-west</code>（可再手工删改）</label>
+            <div class="pal-form-actions">
+              <button id="stFillSel" type="button" class="pal-btn" title="把编辑器当前选中的内容填入代码框：记录选区中心为锚点，并按勾选追加四向连接点">从当前选区填入</button>
+              <button id="stClear" type="button" class="pal-btn">清空</button>
+            </div>
+            <p id="stAnchorNote" class="pal-note" hidden></p>
+            <p id="stFormMsg" class="pal-msg" role="alert" hidden></p>
+            <div class="pal-form-actions">
+              <button id="stSubmit" type="submit" class="pal-btn primary">保存到图元库</button>
+            </div>
+            <p class="pal-note">保存后写入工作区 <code>design_solution/figures/tikz/stencils.json5</code>（JSON5，可手工继续编辑）。图元建议以原点 (0,0) 为中心绘制；从选区填入时会记录选区中心作为锚点，并在勾选时追加四向连接点（显式 pt 坐标，随图元一起移动）。自定义图元里也可以自己写 <code>\node[coordinate, inner sep=0pt] (my-in) at (x,y) {};</code> 作为连接点。</p>
+          </form>
+        </details>
+      </aside>
+      <div id="pane">
+        <iframe id="editor" title="TikZ Editor" allow="fullscreen"></iframe>
+        <section id="preview" aria-label="真实预览" hidden>
+          <div class="preview-head">
+            <strong id="previewTitle">真实预览</strong>
+            <span class="spacer"></span>
+            <a id="previewOpen" class="link" target="_blank" rel="noreferrer" hidden>在新标签页打开</a>
+            <button id="previewClose" type="button" class="btn">关闭 (Esc)</button>
+          </div>
+          <div class="preview-body">
+            <img id="previewImg" alt="构建产生的真实图件预览" hidden>
+            <pre id="previewLog" hidden></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="./popout.js"></script>
+</body>
+</html>

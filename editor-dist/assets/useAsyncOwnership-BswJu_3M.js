@@ -1,0 +1,1 @@
+import{r as t}from"./index-DYy3Fs4Q.js";function c(s){const n=t.useRef({version:0});return t.useLayoutEffect(()=>{const r=n.current,e=++r.version;return()=>{r.version===e&&++r.version}},[s]),t.useCallback(()=>{const r=n.current,e=r.version;return()=>r.version===e},[])}export{c as u};

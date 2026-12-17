@@ -1,0 +1,251 @@
+%% Editor-only replacements for the lineart.sty component macros.
+%%
+%% The real lineart macros evaluate their position arguments with
+%% \pgfmathparse and \let.  TikZ Editor expands macros textually and does not
+%% reproduce that stateful TeX programming reliably (components land at wrong
+%% coordinates and wires stretch across the page), so the projection overrides
+%% the macros with direct-coordinate equivalents.  The original figure body
+%% keeps its macro calls; only the editor preview sees these definitions.  The
+%% real build still uses lineart.sty.  Assumes the skill convention
+%% [x=1mm, y=1mm] (all coordinates below are mm).
+%%
+%% project.py also uses these definitions as the source for flattening macro
+%% call sites into explicit TikZ primitives (see flatten_macros.py): a
+%% flattened component is an ordinary editable, draggable element (or scope
+%% group) on the canvas instead of a read-only macro expansion.
+\renewcommand{\textbar}{|}
+\renewcommand{\lgxor}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw] (-6.8,5.5) .. controls (-4.6,3.5) and (-4.6,-3.5) .. (-6.8,-5.5);
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \coordinate (#1-in1) at (-5.4,2.5);
+    \coordinate (#1-in2) at (-5.4,-2.5);
+    \coordinate (#1-out) at (5.2,0);
+  \end{scope}}
+\renewcommand{\lgand}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (-0.5,5.5)
+      arc(90:-90:5.5) -- (-5.5,-5.5) -- cycle;
+    \coordinate (#1-in1) at (-5.5,2.5);
+    \coordinate (#1-in2) at (-5.5,-2.5);
+    \coordinate (#1-out) at (5,0);
+  \end{scope}}
+\renewcommand{\lgor}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \coordinate (#1-in1) at (-4.2,2.5);
+    \coordinate (#1-in2) at (-4.2,-2.5);
+    \coordinate (#1-out) at (5.2,0);
+  \end{scope}}
+\renewcommand{\lgnand}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (-0.5,5.5)
+      arc(90:-90:5.5) -- (-5.5,-5.5) -- cycle;
+    \draw[lw, fill=white] (6.05,0) circle (1.05);
+    \coordinate (#1-in1) at (-5.5,2.5);
+    \coordinate (#1-in2) at (-5.5,-2.5);
+    \coordinate (#1-out) at (7.1,0);
+  \end{scope}}
+\renewcommand{\lgnor}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \draw[lw, fill=white] (6.25,0) circle (1.05);
+    \coordinate (#1-in1) at (-4.2,2.5);
+    \coordinate (#1-in2) at (-4.2,-2.5);
+    \coordinate (#1-out) at (7.3,0);
+  \end{scope}}
+\renewcommand{\lgnxor}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw] (-6.8,5.5) .. controls (-4.6,3.5) and (-4.6,-3.5) .. (-6.8,-5.5);
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \draw[lw, fill=white] (6.25,0) circle (1.05);
+    \coordinate (#1-in1) at (-5.4,2.5);
+    \coordinate (#1-in2) at (-5.4,-2.5);
+    \coordinate (#1-out) at (7.3,0);
+  \end{scope}}
+\renewcommand{\lginv}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \draw[lw, fill=white] (5.55,0) circle (1.05);
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (6.6,0);
+  \end{scope}}
+\renewcommand{\lgbuf}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (4.5,0);
+  \end{scope}}
+\renewcommand{\lgtri}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \draw[lw] (-1.8,-3.5) -- (-1.8,-8.5);
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (4.5,0);
+    \coordinate (#1-en) at (-1.8,-8.5);
+  \end{scope}}
+\renewcommand{\lgtg}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-7,-5) rectangle (7,5);
+    \draw[lw] (-4.6,0) -- (-1.2,0);
+    \draw[lw] (1.2,0) -- (4.6,0);
+    \draw[lw] (-1.2,0) -- (1.5,2.4);
+    \draw[lw] (0,5) -- (0,8.5);
+    \draw[lw] (0,-5) -- (0,-8.5);
+    \node[ltiny, anchor=west] at (0.7,6.4) {$\bar{C}$};
+    \node[ltiny, anchor=west] at (0.7,-6.4) {$C$};
+    \coordinate (#1-in) at (-7,0);
+    \coordinate (#1-out) at (7,0);
+    \coordinate (#1-c) at (0,8.5);
+    \coordinate (#1-cb) at (0,-8.5);
+  \end{scope}}
+\renewcommand{\lxor}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \node[lxor] (#1) at (0,0) {};
+    \draw[lw] (-1.85,0) -- (1.85,0);
+    \draw[lw] (0,-1.85) -- (0,1.85);
+  \end{scope}}
+\renewcommand{\lmux}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-6,5.5) -- (-6,-5.5) -- (5,-3) -- (5,3) -- cycle;
+    \node[ltiny, anchor=east] at (-6.8,2.75) {0};
+    \node[ltiny, anchor=east] at (-6.8,-2.75) {1};
+    \node[ltiny, anchor=north] at (0,-5.9) {s};
+    \coordinate (#1-in0) at (-6,2.75);
+    \coordinate (#1-in1) at (-6,-2.75);
+    \coordinate (#1-sel) at (0,-5.5);
+    \coordinate (#1-out) at (5,0);
+  \end{scope}}
+\renewcommand{\lportin}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (0,3.5) -- (8,3.5) -- (11.5,0) -- (8,-3.5) -- (0,-3.5) -- cycle;
+    \node[ltiny] at (4.4,0) {#4};
+    \coordinate (#1-conn) at (11.5,0);
+    \coordinate (#1-back) at (0,0);
+  \end{scope}}
+\renewcommand{\lportout}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (0,3.5) -- (8,3.5) -- (11.5,0) -- (8,-3.5) -- (0,-3.5) -- cycle;
+    \node[ltiny] at (4.4,0) {#4};
+    \coordinate (#1-conn) at (0,0);
+    \coordinate (#1-tip) at (11.5,0);
+  \end{scope}}
+\renewcommand{\lportinout}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (2,3.5) -- (9,3.5) -- (12,0) -- (9,-3.5) -- (2,-3.5) -- (-1,0) -- cycle;
+    \node[ltiny] at (5.5,0) {#4};
+    \coordinate (#1-connl) at (-1,0);
+    \coordinate (#1-connr) at (12,0);
+  \end{scope}}
+%% \ltap{x}{y}{y_end}: dot at (x,y) and a vertical wire down to y_end.
+\renewcommand{\ltap}[3]{%
+  \begin{scope}
+    \node[ldot] at (#1,#2) {};
+    \draw[lwire] (#1,#2) -- (#1,#3);
+  \end{scope}}
+\renewcommand{\ldff}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-8,-11) rectangle (8,11);
+    \draw[lw] (-13,5.5) -- (-8,5.5);
+    \draw[lw] (-13,-1) -- (-8,-1);
+    \draw[lw] (-8,1.4) -- (-6.2,-1) -- (-8,-3.4);
+    \draw[lw] (0,11) -- (0,16);
+    \draw[lw] (0,-11) -- (0,-16);
+    \draw[lw] (8,3.4) -- (13,3.4);
+    \draw[lw] (8,-3.4) -- (13,-3.4);
+    \node[llabel, anchor=west] at (-7.0,5.5) {D};
+    \node[llabel, anchor=north] at (0.4,9.9) {SET};
+    \node[llabel, anchor=south] at (0.4,-9.9) {CLR};
+    \node[llabel, anchor=east] at (6.9,3.4) {Q};
+    \node[llabel, anchor=east] at (6.9,-3.4) {$\overline{Q}$};
+    \node[llabel, anchor=east] at (-13.5,-1) {Clk};
+    \coordinate (#1-d) at (-13,5.5);
+    \coordinate (#1-clk) at (-13,-1);
+    \coordinate (#1-set) at (0,16);
+    \coordinate (#1-clr) at (0,-16);
+    \coordinate (#1-q) at (13,3.4);
+    \coordinate (#1-qn) at (13,-3.4);
+    \coordinate (#1-in) at (-13,5.5);
+    \coordinate (#1-out) at (13,3.4);
+  \end{scope}}
+\renewcommand{\ldffe}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-8,-11) rectangle (8,11);
+    \draw[lw] (-13,5.5) -- (-8,5.5);
+    \draw[lw] (-13,-1) -- (-8,-1);
+    \draw[lw] (-8,1.4) -- (-6.2,-1) -- (-8,-3.4);
+    \draw[lw] (0,11) -- (0,16);
+    \draw[lw] (0,-11) -- (0,-16);
+    \draw[lw] (8,3.4) -- (13,3.4);
+    \draw[lw] (8,-3.4) -- (13,-3.4);
+    \node[llabel, anchor=west] at (-7.0,5.5) {D};
+    \node[llabel, anchor=north] at (0.4,9.9) {SET};
+    \node[llabel, anchor=south] at (0.4,-9.9) {CLR};
+    \node[llabel, anchor=east] at (6.9,3.4) {Q};
+    \node[llabel, anchor=east] at (6.9,-3.4) {$\overline{Q}$};
+    \node[llabel, anchor=east] at (-13.5,-1) {Clk};
+    \coordinate (#1-d) at (-13,5.5);
+    \coordinate (#1-clk) at (-13,-1);
+    \coordinate (#1-set) at (0,16);
+    \coordinate (#1-clr) at (0,-16);
+    \coordinate (#1-q) at (13,3.4);
+    \coordinate (#1-qn) at (13,-3.4);
+    \coordinate (#1-in) at (-13,5.5);
+    \coordinate (#1-out) at (13,3.4);
+    \draw[lw] (-13,-6.5) -- (-8,-6.5);
+    \node[llabel, anchor=east] at (-13.5,-6.5) {EN};
+    \coordinate (#1-en) at (-13,-6.5);
+  \end{scope}}
+\renewcommand{\ldlatch}[3]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw, fill=white] (-8,-9) rectangle (8,9);
+    \draw[lw] (-13,5.5) -- (-8,5.5);
+    \draw[lw] (-13,-1) -- (-8,-1);
+    \draw[lw] (8,3.4) -- (13,3.4);
+    \draw[lw] (8,-3.4) -- (13,-3.4);
+    \node[llabel, anchor=west] at (-7.0,5.5) {D};
+    \node[llabel, anchor=east] at (6.9,3.4) {Q};
+    \node[llabel, anchor=east] at (6.9,-3.4) {$\overline{Q}$};
+    \node[llabel, anchor=east] at (-13.5,-1) {EN};
+    \coordinate (#1-d) at (-13,5.5);
+    \coordinate (#1-en) at (-13,-1);
+    \coordinate (#1-q) at (13,3.4);
+    \coordinate (#1-qn) at (13,-3.4);
+    \coordinate (#1-in) at (-13,5.5);
+    \coordinate (#1-out) at (13,3.4);
+  \end{scope}}
+%% DFG / data-flow primitives.
+\renewcommand{\ldfgop}[4]{%
+  \node[dfgop] (#1) at (#2,#3) {#4};}
+\renewcommand{\ldfgadd}[3]{%
+  \node[dfgcirc, inner sep=0pt] (#1) at (#2,#3) {};
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw] (-5,0) -- (5,0);
+    \draw[lw] (0,-5) -- (0,5);
+  \end{scope}}
+\renewcommand{\ldfgmul}[3]{%
+  \node[dfgcirc, inner sep=0pt] (#1) at (#2,#3) {};
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[lw] (-3.54,-3.54) -- (3.54,3.54);
+    \draw[lw] (-3.54,3.54) -- (3.54,-3.54);
+  \end{scope}}
+\renewcommand{\ldfgdelay}[4]{%
+  \node[dfgdelay] (#1) at (#2,#3) {#4};}
+\renewcommand{\ldfgconst}[4]{%
+  \node[dfgdelay] (#1) at (#2,#3) {#4};}
+\renewcommand{\ldfgconstd}[4]{%
+  \node[dfgdiamond] (#1) at (#2,#3) {#4};}
+\renewcommand{\ldfgfork}[3]{%
+  \node[dfgfork] (#1) at (#2,#3) {};}

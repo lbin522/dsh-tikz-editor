@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "TikZ Editor",
+    "description": "Opens the project's TikZ figures in a visual editor panel, saves edits back to the workspace .tex file, and rebuilds the figure with the project's build script."
+  }
+}

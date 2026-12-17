@@ -1,0 +1,51 @@
+%!TITLE: 线稿图标题（≤60 字符）
+%!DESC: 一句话说明该电路/算法结构。
+%!PREFIX: kebab-case-id
+% ─────────────────────────────────────────────────────────────
+% 黑白线稿模板（textbook line art：AND 门 + ⊕ 加法器 + 抽头链）。
+% 构建：sh build.sh <name>   依赖：src/lineart.sty（需与 icfig.sty 同目录）
+\documentclass[border=0pt]{standalone}
+\usepackage{icfig}
+\usepackage{lineart}
+\begin{document}
+\begin{tikzpicture}[ic-fig, x=1mm, y=1mm]
+
+%% ── 信号链（中间用 $\cdots$ 断开，表示省略的级）──
+\node[lmath, anchor=east] (bin) at (-21,0) {$b(\alpha)$};
+\draw[lwire, -{Stealth[length=1.4mm, width=1.0mm]}] (bin.east) -- (-3,0);
+
+\node[lbox] (m0) at (12,0)  {Mult-mod};
+\node[lbox] (m1) at (52,0)  {Mult-mod};
+\draw[lwire, -{Stealth[length=1.3mm, width=0.9mm]}] (m0.east) -- (m1.west);
+\draw[lwire, -{Stealth[length=1.3mm, width=0.9mm]}] (m1.east) -- (72,0);
+\node[llabel] at (76,0) {$\cdots$};
+\node[lbox] (m2) at (100,0) {Mult-mod};
+\draw[lwire, -{Stealth[length=1.3mm, width=0.9mm]}] (80,0) -- (m2.west);
+\draw[lwire] (m2.east) -- (120,0);
+
+%% ── 抽头列：x = tap 位置；门中心 tap+8；加法器中心 tap+16 ──
+\foreach \t/\idx/\yname in {-8/0/{$a_{0}$}, 32/1/{$a_{1}$},
+                            70/2/{$a_{2}$}, 116/3/{$a_{q-1}$}} {
+  \node[ldot] at (\t,0) {};
+  \lgand{g\idx}{\t+8}{-20}
+  \lxor{x\idx}{\t+16}{-32}
+  \draw[lwire] (\t,0) -- (\t,-17.5) -- (g\idx-in1);
+  \node[lmath, anchor=east] (ai\idx) at (\t-0.5,-22.5) {\yname};
+  \draw[lwire] (ai\idx.east) -- (g\idx-in2);
+  \draw[lwire] (g\idx-out) -- (\t+16,-20) |- (x\idx.north);
+}
+\draw[lwire] (x0.east) -- (x1.west);
+\draw[lwire] (x1.east) -- (x2.west);
+\draw[lwire] (x2.east) -- (x3.west);
+\draw[lwire, -{Stealth[length=1.6mm, width=1.1mm]}] (x3.east) -- ++(10mm,0)
+  node[lmath, anchor=west, xshift=1mm] {$c(\alpha)$};
+
+%% ── 说明行 ──
+\node[anchor=west, font=\fontsize{11}{13}\selectfont, text=icink] at (-21,17)
+  {Structure: $b(\alpha)\to$ chain $\to$ AND$(a_i)$ taps $\to$ $\oplus$ accumulate $\to c(\alpha)$};
+\node[anchor=west, font=\fontsize{9.5}{11.5}\selectfont, text=icsoft] at (-21,-47)
+  {q stages; $w_i=b(\alpha)\cdot\alpha^{i}$, $c(\alpha)=\sum_i a_i w_i$};
+
+\icpaperbackground[6mm]
+\end{tikzpicture}
+\end{document}

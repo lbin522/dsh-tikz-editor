@@ -1,0 +1,373 @@
+%% lineart.sty — 教科书黑白线稿图元（依赖 icfig.sty 取字体/颜色）
+%%
+%% 逻辑门族：\lgand  \lgor  \lgnand  \lgnor  \lgxor  \lgnxor  \lginv  \lgbuf  \lgtri
+%% 算术/时序/开关：\lxor（⊕ 加法器） \ldff  \lmux  \lgtg（传输门）
+%% 端口符号：\lportin  \lportout  \lportinout
+%% 辅助：\ltap（抽头点+引线）
+%% 样式：lw / lwire / lmath / llabel / ltiny / lbox / ldot / lxor
+%%
+%% 约定：
+%%   * 门以"中心 (#2,#3) mm"定位，本体约 11×11mm，输入在左缘 y=±2.5mm；
+%%   * 带反相圈的门（NAND/NOR/XNOR/NOT），输出锚点在圈外；
+%%   * 参数可以是纯数字或简单算式（如 \t+8），宏先 pgfmath 求值再加 mm；
+%%   * 宏名不得以数字结尾（LaTeX 控制序列规则）。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lineart}[2026/12/10 v0.3 line-art schematic kit]
+
+\RequirePackage{icfig}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\tikzset{
+  lw/.style={line width=0.85pt, draw=icink},
+  lwire/.style={line width=0.8pt, draw=icink, line cap=round},
+  lmath/.style={font=\fontsize{11}{13}\selectfont, text=icink, inner sep=1.2pt},
+  llabel/.style={font=\fontsize{9}{11}\selectfont, text=icink, inner sep=1.2pt},
+  ltiny/.style={font=\fontsize{7.5}{9}\selectfont, text=icink, inner sep=0.8pt},
+  lbox/.style={lw, fill=white, inner sep=2.5pt, minimum height=9mm,
+    font=\ttfamily\fontsize{10}{12}\selectfont, text=icink},
+  ldot/.style={fill=icink, draw=none, circle, minimum size=1.5mm, inner sep=0pt},
+  lxor/.style={lw, fill=white, circle, minimum size=8.4mm, inner sep=0pt},
+}
+
+%% 求值两个参数到 \lart@x / \lart@y（纯数，单位 mm）
+\newcommand{\lart@xy}[2]{%
+  \pgfmathparse{#1}\let\lart@x\pgfmathresult
+  \pgfmathparse{#2}\let\lart@y\pgfmathresult
+}
+
+%% ═══════════════════════ 逻辑门族（ANSI 符号）═══════════════════════
+
+%% AND
+\newcommand{\lgand}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (-0.5,5.5)
+      arc(90:-90:5.5) -- (-5.5,-5.5) -- cycle;
+    \coordinate (#1-in1) at (-5.5,2.5);
+    \coordinate (#1-in2) at (-5.5,-2.5);
+    \coordinate (#1-out) at (5,0);
+  \end{scope}}
+
+%% OR
+\newcommand{\lgor}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \coordinate (#1-in1) at (-4.2,2.5);
+    \coordinate (#1-in2) at (-4.2,-2.5);
+    \coordinate (#1-out) at (5.2,0);
+  \end{scope}}
+
+%% XOR（OR + 左侧附加弧线）
+\newcommand{\lgxor}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw] (-6.8,5.5) .. controls (-4.6,3.5) and (-4.6,-3.5) .. (-6.8,-5.5);
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \coordinate (#1-in1) at (-5.4,2.5);
+    \coordinate (#1-in2) at (-5.4,-2.5);
+    \coordinate (#1-out) at (5.2,0);
+  \end{scope}}
+
+%% NAND
+\newcommand{\lgnand}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (-0.5,5.5)
+      arc(90:-90:5.5) -- (-5.5,-5.5) -- cycle;
+    \draw[lw, fill=white] (6.05,0) circle (1.05);
+    \coordinate (#1-in1) at (-5.5,2.5);
+    \coordinate (#1-in2) at (-5.5,-2.5);
+    \coordinate (#1-out) at (7.1,0);
+  \end{scope}}
+
+%% NOR
+\newcommand{\lgnor}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \draw[lw, fill=white] (6.25,0) circle (1.05);
+    \coordinate (#1-in1) at (-4.2,2.5);
+    \coordinate (#1-in2) at (-4.2,-2.5);
+    \coordinate (#1-out) at (7.3,0);
+  \end{scope}}
+
+%% XNOR
+\newcommand{\lgnxor}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw] (-6.8,5.5) .. controls (-4.6,3.5) and (-4.6,-3.5) .. (-6.8,-5.5);
+    \draw[lw, fill=white]
+      (-5.5,5.5) .. controls (-3.3,3.5) and (-3.3,-3.5) .. (-5.5,-5.5)
+      .. controls (-2.0,-4.8) and (3.6,-2.8) .. (5.2,0)
+      .. controls (3.6,2.8) and (-2.0,4.8) .. (-5.5,5.5) -- cycle;
+    \draw[lw, fill=white] (6.25,0) circle (1.05);
+    \coordinate (#1-in1) at (-5.4,2.5);
+    \coordinate (#1-in2) at (-5.4,-2.5);
+    \coordinate (#1-out) at (7.3,0);
+  \end{scope}}
+
+%% NOT（反相器）
+\newcommand{\lginv}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \draw[lw, fill=white] (5.55,0) circle (1.05);
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (6.6,0);
+  \end{scope}}
+
+%% BUF（缓冲器）
+\newcommand{\lgbuf}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (4.5,0);
+  \end{scope}}
+
+%% TRI（三态缓冲器，高有效使能，底部脚）
+\newcommand{\lgtri}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-5.5,-5.5) -- (-5.5,5.5) -- (4.5,0) -- cycle;
+    \draw[lw] (-1.8,-3.5) -- (-1.8,-8.5);
+    \coordinate (#1-in) at (-5.5,0);
+    \coordinate (#1-out) at (4.5,0);
+    \coordinate (#1-en) at (-1.8,-8.5);
+  \end{scope}}
+
+%% ═══════════════════════ 传输门 / 时序 / 选择 ═══════════════════════
+
+%% TG（传输门）：方框 + 开关图形 + 互补控制脚（上 C̄ / 下 C）
+\newcommand{\lgtg}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-7,-5) rectangle (7,5);
+    \draw[lw] (-4.6,0) -- (-1.2,0);
+    \draw[lw] (1.2,0) -- (4.6,0);
+    \draw[lw] (-1.2,0) -- (1.5,2.4);
+    \draw[lw] (0,5) -- (0,8.5);
+    \draw[lw] (0,-5) -- (0,-8.5);
+    \node[ltiny, anchor=west] at (0.7,6.4) {$\bar{C}$};
+    \node[ltiny, anchor=west] at (0.7,-6.4) {$C$};
+    \coordinate (#1-in) at (-7,0);
+    \coordinate (#1-out) at (7,0);
+    \coordinate (#1-c) at (0,8.5);
+    \coordinate (#1-cb) at (0,-8.5);
+  \end{scope}}
+
+%% ⊕ 加法器（GF(2)）
+\newcommand{\lxor}[3]{%
+  \lart@xy{#2}{#3}%
+  \node[lxor] (#1) at (\lart@x mm,\lart@y mm) {};
+  \draw[lw] ($(#1)+(-1.85mm,0)$) -- ($(#1)+(1.85mm,0)$);
+  \draw[lw] ($(#1)+(0,-1.85mm)$) -- ($(#1)+(0,1.85mm)$);
+}
+
+%% MUX（二选一）：梯形
+\newcommand{\lmux}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (-6,5.5) -- (-6,-5.5) -- (5,-3) -- (5,3) -- cycle;
+    \node[ltiny, anchor=east] at (-6.8,2.75) {0};
+    \node[ltiny, anchor=east] at (-6.8,-2.75) {1};
+    \node[ltiny, anchor=north] at (0,-5.9) {s};
+    \coordinate (#1-in0) at (-6,2.75);
+    \coordinate (#1-in1) at (-6,-2.75);
+    \coordinate (#1-sel) at (0,-5.5);
+    \coordinate (#1-out) at (5,0);
+  \end{scope}}
+
+%% ═══════════════════════ 端口符号（I/O 标签）═══════════════════════
+%% 三个端口宏都提供语义连接锚点 <id>-conn（必要时 <id>-connl / <id>-connr）。
+
+%% 输入标签：右尖五边形，连接点在右尖（信号由此进入电路）
+\newcommand{\lportin}[4]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (0,3.5) -- (8,3.5) -- (11.5,0) -- (8,-3.5) -- (0,-3.5) -- cycle;
+    \node[ltiny] at (4.4,0) {#4};
+    \coordinate (#1-conn) at (11.5,0);
+    \coordinate (#1-back) at (0,0);
+  \end{scope}}
+
+%% 输出标签：同一五边形，连接点在左平边（信号由电路流入标签）
+\newcommand{\lportout}[4]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (0,3.5) -- (8,3.5) -- (11.5,0) -- (8,-3.5) -- (0,-3.5) -- cycle;
+    \node[ltiny] at (4.4,0) {#4};
+    \coordinate (#1-conn) at (0,0);
+    \coordinate (#1-tip) at (11.5,0);
+  \end{scope}}
+
+%% 双向标签：两端尖的六边形，连接点左侧尖（-connl）与右侧尖（-connr）
+\newcommand{\lportinout}[4]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw, fill=white] (2,3.5) -- (9,3.5) -- (12,0) -- (9,-3.5) -- (2,-3.5) -- (-1,0) -- cycle;
+    \node[ltiny] at (5.5,0) {#4};
+    \coordinate (#1-connl) at (-1,0);
+    \coordinate (#1-connr) at (12,0);
+  \end{scope}}
+
+%% ═══════════════════════ 辅助 ═══════════════════════
+
+%% 抽头：在 (#1,#2) 画实心点，并向下引线到 y=#3
+\newcommand{\ltap}[3]{%
+  \lart@xy{#1}{#2}%
+  \pgfmathparse{#3}\let\lart@yb\pgfmathresult
+  \node[ldot] at (\lart@x mm,\lart@y mm) {};
+  \draw[lwire] (\lart@x mm,\lart@y mm) -- (\lart@x mm,\lart@yb mm);
+}
+
+%% ═══════════════════════ 触发器 / 锁存器族 ═══════════════════════
+%% 符号风格：16×22mm 矩形，D 左上、Clk/EN 左下、SET 顶、CLR 底、Q/Q̄ 右；
+%% DFF 在左缘内侧画时钟三角，锁存器用 EN（电平，无三角）。
+
+%% 公共 DFF 本体（本地中心 (0,0)）
+\newcommand{\lart@ffbox}[1]{%
+  \draw[lw, fill=white] (-8,-11) rectangle (8,11);
+  %% 左侧：D / Clk（Clk 带左缘内时钟三角）
+  \draw[lw] (-13,5.5) -- (-8,5.5);
+  \draw[lw] (-13,-1) -- (-8,-1);
+  \draw[lw] (-8,1.4) -- (-6.2,-1) -- (-8,-3.4);
+  %% 顶/底：异步 SET / CLR
+  \draw[lw] (0,11) -- (0,16);
+  \draw[lw] (0,-11) -- (0,-16);
+  %% 右侧：Q / Q̄
+  \draw[lw] (8,3.4) -- (13,3.4);
+  \draw[lw] (8,-3.4) -- (13,-3.4);
+  %% 内部标注
+  \node[llabel, anchor=west] at (-7.0,5.5) {D};
+  \node[llabel, anchor=north] at (0.4,9.9) {SET};
+  \node[llabel, anchor=south] at (0.4,-9.9) {CLR};
+  \node[llabel, anchor=east] at (6.9,3.4) {Q};
+  \node[llabel, anchor=east] at (6.9,-3.4) {$\overline{Q}$};
+  %% 外部标注
+  \node[llabel, anchor=east] at (-13.5,-1) {Clk};
+  %% 锚点
+  \coordinate (#1-d)   at (-13,5.5);
+  \coordinate (#1-clk) at (-13,-1);
+  \coordinate (#1-set) at (0,16);
+  \coordinate (#1-clr) at (0,-16);
+  \coordinate (#1-q)   at (13,3.4);
+  \coordinate (#1-qn)  at (13,-3.4);
+  \coordinate (#1-in)  at (-13,5.5);   % 兼容别名
+  \coordinate (#1-out) at (13,3.4);
+}
+
+%% D 触发器（完整符号：D/Clk/SET/CLR/Q/Q̄）
+\newcommand{\ldff}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \lart@ffbox{#1}
+  \end{scope}}
+
+%% D 触发器 + 使能（EN 引脚在左侧 Clk 下方）
+\newcommand{\ldffe}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \lart@ffbox{#1}
+    \draw[lw] (-13,-6.5) -- (-8,-6.5);
+    \node[llabel, anchor=east] at (-13.5,-6.5) {EN};
+    \coordinate (#1-en) at (-13,-6.5);
+  \end{scope}}
+
+%% 公共 D 锁存器本体（16×18mm；D/EN 左、Q/Q̄ 右，无 SET/CLR 端子）
+\newcommand{\lart@latchbox}[1]{%
+  \draw[lw, fill=white] (-8,-9) rectangle (8,9);
+  \draw[lw] (-13,5.5) -- (-8,5.5);
+  \draw[lw] (-13,-1) -- (-8,-1);
+  \draw[lw] (8,3.4) -- (13,3.4);
+  \draw[lw] (8,-3.4) -- (13,-3.4);
+  \node[llabel, anchor=west] at (-7.0,5.5) {D};
+  \node[llabel, anchor=east] at (6.9,3.4) {Q};
+  \node[llabel, anchor=east] at (6.9,-3.4) {$\overline{Q}$};
+  \node[llabel, anchor=east] at (-13.5,-1) {EN};
+  \coordinate (#1-d)   at (-13,5.5);
+  \coordinate (#1-en)  at (-13,-1);
+  \coordinate (#1-q)   at (13,3.4);
+  \coordinate (#1-qn)  at (13,-3.4);
+  \coordinate (#1-in)  at (-13,5.5);
+  \coordinate (#1-out) at (13,3.4);
+}
+
+%% D 锁存器（D/EN/Q/Q̄）
+\newcommand{\ldlatch}[3]{%
+  \lart@xy{#2}{#3}%
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \lart@latchbox{#1}
+  \end{scope}}
+
+%% ═══════════════════════ DFG / 数据流图元 ═══════════════════════
+%% 运筹/体系结构圈约定：运算节点=圆角矩形，加/乘=⊕/⊗ 圆圈，
+%% 寄存器/延时=小方块（D / z^-1），常数=小方或菱形，MUX=梯形（\lmux），
+%% 数据分发=实心小圆点（fork）。
+
+\tikzset{
+  dfgop/.style={lw, fill=white, rounded corners=2.5pt,
+    minimum width=15mm, minimum height=9mm, align=center,
+    font=\fontsize{8.8}{10.4}\selectfont, text=icink, inner sep=2pt},
+  dfgcirc/.style={lw, fill=white, circle, minimum size=10mm, inner sep=0pt,
+    font=\fontsize{13}{15}\selectfont, text=icink},
+  dfgdelay/.style={lw, fill=white, minimum size=8mm, align=center,
+    font=\fontsize{8}{9.5}\selectfont, text=icink, inner sep=0pt},
+  dfgdiamond/.style={lw, fill=white, diamond, aspect=1.35,
+    minimum width=11mm, minimum height=8mm,
+    font=\fontsize{8}{9.5}\selectfont, text=icink, inner sep=0.5pt},
+  dfgfork/.style={fill=icink, draw=none, circle, minimum size=2mm, inner sep=0pt},
+}
+
+%% \ldfgop[样式?]{name}{x}{y}{算子名}   运算节点（圆角矩形）
+\newcommand{\ldfgop}[4]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgop] (#1) at (\lart@x mm,\lart@y mm) {#4};}
+
+%% \ldfgadd{name}{x}{y}  加法器（圆环 + 接边加号）
+\newcommand{\ldfgadd}[3]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgcirc, inner sep=0pt] (#1) at (\lart@x mm,\lart@y mm) {};
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw] (-5,0) -- (5,0);
+    \draw[lw] (0,-5) -- (0,5);
+  \end{scope}}
+
+%% \ldfgmul{name}{x}{y}  乘法器（圆环 + 接边叉号）
+\newcommand{\ldfgmul}[3]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgcirc, inner sep=0pt] (#1) at (\lart@x mm,\lart@y mm) {};
+  \begin{scope}[shift={(\lart@x mm,\lart@y mm)}]
+    \draw[lw] (-3.54,-3.54) -- (3.54,3.54);
+    \draw[lw] (-3.54,3.54) -- (3.54,-3.54);
+  \end{scope}}
+
+%% \ldfgdelay{name}{x}{y}{标注}   寄存器/延时（小方块，标注如 $z^{-1}$ 或 D）
+\newcommand{\ldfgdelay}[4]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgdelay] (#1) at (\lart@x mm,\lart@y mm) {#4};}
+
+%% \ldfgconst{name}{x}{y}{值}   常数（小方块）
+\newcommand{\ldfgconst}[4]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgdelay] (#1) at (\lart@x mm,\lart@y mm) {#4};}
+
+%% \ldfgconstd{name}{x}{y}{值}  常数（菱形变体）
+\newcommand{\ldfgconstd}[4]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgdiamond] (#1) at (\lart@x mm,\lart@y mm) {#4};}
+
+%% \ldfgfork{name}{x}{y}  数据分发点（实心小圆）
+\newcommand{\ldfgfork}[3]{%
+  \lart@xy{#2}{#3}%
+  \node[dfgfork] (#1) at (\lart@x mm,\lart@y mm) {};}

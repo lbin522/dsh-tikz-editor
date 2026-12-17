@@ -1,0 +1,69 @@
+--- ../../tikzeditor/repo/packages/core/src/text/tex-node-text-engine.ts	2026-12-17 01:45:46.000000000 +0800
++++ repo/packages/core/src/text/tex-node-text-engine.ts	2026-12-17 10:43:47.026497000 +0800
+@@ -71,6 +71,7 @@
+ /** Geometry and SVG use paragraph-local coordinates and outlive source bindings. */
+ type CachedTextLayout = {
+   readonly payload: NodeTextRenderPayload;
++  readonly textFontProfile: TexTextFontProfile;
+   readonly baseWidthPt: number;
+   readonly baseHeightPt: number;
+   readonly baseLineYPt: number;
+@@ -95,6 +96,7 @@
+   readonly vlistLayout: TexVListLayout<"layout">;
+   readonly contentWidthPt: TexLength;
+   readonly renderFont: ResolvedTexFont;
++  readonly textFontProfile: TexTextFontProfile;
+   readonly isSingleNaturalLine: boolean;
+   readonly retainedBytes: number;
+ };
+@@ -539,6 +541,7 @@
+     vlistLayout,
+     contentWidthPt,
+     renderFont,
++    textFontProfile,
+     isSingleNaturalLine:
+       isNaturalWidthLayout && !hasExplicitLineBreaks() && report.lines.length === 1,
+     // Conservative estimate of owned layout structures, excluding shared font
+@@ -619,10 +622,12 @@
+     lineHeightPt,
+     vlistLayout,
+     metricProvider: computerModernTexMetricProvider,
++    textFontProfile: shared.textFontProfile,
+     alignment: params.requestedAlignment,
+   });
+ 
+   const layout: CachedTextLayout = {
++    textFontProfile: shared.textFontProfile,
+     payload: {
+       cacheKey: params.cacheKey,
+       sourceCoordinateSpace: "layout",
+@@ -693,7 +698,8 @@
+     const { report, vlistLayout } = resolveTextReports(entry);
+     payload = { ...entry.layout.payload, cacheKey: entry.cacheKey, sourceCoordinateSpace: "document",
+       body: renderTexParagraphSvgBody(report, { lineHeightPt: entry.layout.lineHeightPt, vlistLayout,
+-        metricProvider: computerModernTexMetricProvider, alignment: entry.layout.requestedAlignment }),
++        metricProvider: computerModernTexMetricProvider, textFontProfile: entry.layout.textFontProfile,
++        alignment: entry.layout.requestedAlignment }),
+       graphicsPlacements: vlistLayout.graphicsPlacements };
+     projectedPayloads.set(entry, payload);
+   }
+@@ -748,14 +754,15 @@
+   };
+   return {
+     ...baseProfile,
+-    fallbackMissingCharacters: false,
++    // editor-eval local experiment: emit browser fallback glyphs for missing
++    // scripts (CJK) while still shaping Latin and math, instead of falling
++    // back to raw untypeset TeX for the whole node.
++    fallbackMissingCharacters: true,
+     defaultFontState,
+-    // TikZ nodes throw on missing glyphs so the SVG layer can fall back to
+-    // native browser <text> for the whole node when the active font lacks a script.
+     resolveTextFont(state, atPt, metricProvider) {
+       const { dropMissingCharacters: _drop, fallbackMissingCharacters: _fallback, ...resolved } =
+         baseProfile.resolveTextFont(state, atPt, metricProvider);
+-      return resolved;
++      return { ...resolved, fallbackMissingCharacters: true };
+     },
+   };
+ }

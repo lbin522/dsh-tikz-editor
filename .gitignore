@@ -1,0 +1,15 @@
+# Build / runtime noise
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.swp
+*.swo
+.DS_Store
+
+# Local scratch / test artifacts (not part of the plugin)
+.scratch/
+*.log
+
+# Editor caches
+.cache/

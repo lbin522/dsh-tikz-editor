@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="tikz-editor-stub" content="1" />
+    <title>TikZ Editor</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-title">
+        <span class="mark" aria-hidden="true"></span>
+        <span id="title">TikZ Editor</span>
+        <span id="stub-badge" class="badge" hidden>占位页 · 待接入可视化编辑器</span>
+        <span id="dirty" class="dirty" hidden title="有未保存修改">● 未保存</span>
+      </div>
+      <div class="bar-controls">
+        <label class="field" id="workspace-field">
+          <span>工作区</span>
+          <select id="workspace"></select>
+        </label>
+        <label class="field" id="file-field">
+          <span>图件</span>
+          <select id="file"></select>
+        </label>
+        <button id="save" type="button" class="primary" title="保存到工作区 (Ctrl+S)">保存</button>
+        <button id="build" type="button" title="保存并运行项目构建脚本">构建</button>
+      </div>
+    </header>
+    <div class="statusbar" role="status" aria-live="polite">
+      <span id="status">就绪</span>
+    </div>
+    <main class="layout">
+      <section class="editor-pane" aria-label="TikZ 源码">
+        <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="TikZ 源码" placeholder="在左侧选择一个 .tex 图件，或直接在面板的文件列表里打开。"></textarea>
+      </section>
+      <section class="preview-pane" aria-label="构建预览">
+        <div class="preview-head">
+          <span>构建预览</span>
+          <span id="preview-note" class="muted"></span>
+        </div>
+        <div class="preview-body">
+          <img id="preview" alt="图件预览" hidden />
+          <p id="preview-empty" class="muted">尚未构建。点击“构建”后这里显示 SVG/PNG 预览。</p>
+        </div>
+        <pre id="log" class="log" hidden></pre>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

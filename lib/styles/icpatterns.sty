@@ -1,0 +1,52 @@
+%% icpatterns.sty — 图件结构模式（在 icfig/icblocks 之上）
+%% 提供：状态机状态行（\icstate + \icstatehead/\icstatedesc）、
+%%       位域/存储映射图（\icbitfield）。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icpatterns}[2026/12/10 v0.1 figure patterns]
+
+\RequirePackage{icfig}
+\RequirePackage{icblocks}
+
+%% ───────────────── 状态机：状态行 ─────────────────
+\tikzset{
+  st/.style={draw=icmuted, line width=0.7pt, fill=white, rounded corners=2.5pt,
+    align=center, inner xsep=4pt, inner ysep=3.2pt,
+    minimum width=41mm, minimum height=17mm},
+  st-idle/.style={st, draw=icaccent, line width=0.9pt, fill=icaccenttint},
+  trans/.style={-{Stealth[length=1.5mm, width=1.05mm]}, draw=icmuted, line width=0.75pt},
+  elabel/.style={font=\fontsize{6.6}{8.0}\selectfont, text=icsoft, fill=white,
+    inner xsep=2pt, inner ysep=1.4pt, align=center, rounded corners=1pt},
+}
+
+\newcounter{icp@state}
+\newcommand{\icstatesreset}{\setcounter{icp@state}{0}}
+%% \icstate[样式]{id}{正文}；x = 计数 × 62mm，y = 0（可在 scope 中整体平移）
+\newcommand{\icstate}[3][st]{%
+  \pgfmathsetmacro{\icp@x}{\value{icp@state}*62}%
+  \node[#1] (#2) at (\icp@x mm,0) {#3};%
+  \stepcounter{icp@state}}
+
+%% 状态文本角色：名称 + 编码 / 描述行
+\newcommand{\icstatehead}[2]{%
+  {\bfseries\fontsize{9.4}{11}\selectfont\color{icink}#1}\;
+  {\ttfamily\fontsize{7}{8}\selectfont\color{icsoft}#2}}
+\newcommand{\icstatedesc}[1]{{\fontsize{6.7}{8.1}\selectfont\color{icsoft}#1}}
+
+%% ───────────────── 位域 / 存储映射 ─────────────────
+%% \icbitfield{x}{y}{msb/lsb/名称, ...}   1 bit = 2.4mm，单元格高 8mm
+\newcommand{\icbitfield}[3]{%
+  \pgfmathparse{#1}\xdef\icp@bx{\pgfmathresult}%
+  \foreach \icp@msb/\icp@lsb/\icp@nm in {#3} {%
+    \pgfmathsetmacro{\icp@w}{(\icp@msb-\icp@lsb+1)*2.4}%
+    \pgfmathsetmacro{\icp@xr}{\icp@bx+\icp@w}%
+    \pgfmathsetmacro{\icp@xm}{(\icp@bx+\icp@xr)/2}%
+    \pgfmathsetmacro{\icp@ym}{#2+4}%
+    \draw[draw=icmuted, line width=0.65pt, fill=icpaperii]
+      (\icp@bx mm,#2mm) rectangle (\icp@xr mm,#2mm+8mm);%
+    \node[font=\fontsize{6.8}{8}\selectfont, text=icink]
+      at (\icp@xm mm,\icp@ym mm) {\icp@nm};%
+    \node[font=\ttfamily\fontsize{5.4}{6.4}\selectfont, text=icsoft]
+      at (\icp@xm mm,#2mm-2.2mm) {\icp@msb:\icp@lsb};%
+    \xdef\icp@bx{\icp@xr}%
+  }%
+}

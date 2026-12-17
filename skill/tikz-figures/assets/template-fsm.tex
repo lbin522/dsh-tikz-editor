@@ -1,0 +1,67 @@
+%!TITLE: 状态机标题（≤60 字符）
+%!DESC: 一句话说明状态机职责与主要转移。
+%!PREFIX: kebab-case-id
+% ─────────────────────────────────────────────────────────────
+% 状态机模板（editorial skin）。构建：sh build.sh <name>
+% 布局约定：状态单行排列；guard 标在箭头上方；长"条件/动作"标签浮在行上方；
+%           回环走行下方；保持自环用北边缘的两个贝塞尔控制点（不要 looseness=4）。
+\documentclass[border=0pt]{standalone}
+\usepackage{icfig}
+\begin{document}
+\begin{tikzpicture}[ic-fig, x=1mm, y=1mm]
+
+%% ── 样式 ──
+\tikzset{
+  st/.style={draw=icmuted, line width=0.7pt, fill=white, rounded corners=2.5pt,
+    align=center, inner xsep=4pt, inner ysep=3.2pt,
+    minimum width=41mm, minimum height=17mm},
+  st-init/.style={st, draw=icaccent, line width=0.9pt, fill=icaccenttint},
+  trans/.style={-{Stealth[length=1.5mm, width=1.05mm]}, draw=icmuted, line width=0.75pt},
+  elabel/.style={font=\fontsize{6.6}{8.0}\selectfont, text=icsoft, fill=white,
+    inner xsep=2pt, inner ysep=1.4pt, align=center, rounded corners=1pt},
+}
+\newcommand{\sname}[1]{{\bfseries\fontsize{9.4}{11}\selectfont\color{icink}#1}}
+\newcommand{\scode}[1]{{\ttfamily\fontsize{7}{8}\selectfont\color{icsoft}#1}}
+\newcommand{\sdesc}[1]{{\fontsize{6.7}{8.1}\selectfont\color{icsoft}#1}}
+
+%% ── 状态（x 间距 62mm）──
+\node[st-init] (IDLE) at (0,0)
+  {\sname{IDLE}\; \scode{000}\\[2pt]\sdesc{复位态}\\[1pt]\sdesc{o\_ready=1}};
+\node[st] (RUN) at (62,0)
+  {\sname{RUN}\; \scode{001}\\[2pt]\sdesc{执行中}\\[1pt]\sdesc{cnt 0..7}};
+\node[st] (DONE) at (124,0)
+  {\sname{DONE}\; \scode{010}\\[2pt]\sdesc{完成}\\[1pt]\sdesc{置 o\_valid}};
+
+%% ── 初始箭头 ──
+\node[circle, fill=icink, inner sep=0pt, minimum size=2.4mm] (init) at (-30,0) {};
+\draw[trans] (init.east) -- (IDLE.west);
+\node[elabel, anchor=north] at ([yshift=-1mm]init.south) {i\_rstn};
+
+%% ── 自环（紧凑贝塞尔，勿用 to[looseness=4]）──
+\draw[trans] ([xshift=-6mm]IDLE.north)
+  .. controls +(0,13mm) and +(0,13mm) .. ([xshift=6mm]IDLE.north);
+\node[elabel] at (0,17.5) {!start（保持）};
+
+%% ── 转移 ──
+\draw[trans] (IDLE.east) -- (RUN.west);
+\node[elabel] at (31,17.5) {start \& ready\\捕获输入\\清计数器};
+
+\draw[trans] (RUN.east) -- node[elabel, above=1.2pt]{cnt == 7} (DONE.west);
+
+%% ── 回环（行下方）──
+\draw[trans] (DONE.south) -- (DONE.south |- 0,-22) -- (IDLE.south |- 0,-22) -- (IDLE.south);
+\node[elabel] at (62,-19.2) {always（输出后）};
+
+%% ── 页眉 / 注释 ──
+\node[ic-title, anchor=west] (figtitle) at (-13,29) {module\_name FSM};
+\node[ic-hdr, anchor=west] at (-13,24.5)
+  {3 STATES \icsep{} 3-BIT ENCODING \icsep{} IDLE$\rightarrow$RUN$\rightarrow$DONE$\rightarrow$IDLE};
+
+\node[anchor=west, font=\fontsize{6.8}{8.6}\selectfont, text=icsoft] at (-13,-31)
+  {状态编码：IDLE=3'b000, RUN=001, DONE=010；其余编码 $\rightarrow$ default 次态 IDLE；异步复位 i\_rstn $\rightarrow$ IDLE};
+\node[anchor=west, font=\fontsize{6.8}{8.6}\selectfont, text=icsoft] at (-13,-35.5)
+  {同步：状态在 i\_clk 上升沿更新；计数未满的保持自环为图面清晰省略（完整跳转见状态跳转表）};
+
+\icpaperbackground[6mm]
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,310 @@
+%% icwire.sty — 端口锚点接线宏（TikZ；只依赖 tikz + calc）
+%%
+%% 用法：\usepackage{icwire}，放在 icfig / lineart / icblocks / icpatterns 之后。
+%%       连线只写"节点 + 引脚 → 节点 + 引脚"，不写裸坐标：端点落在方框边上，
+%%       不会从角点引线，也不会沿边框走线（这两类错误由本包的告警拦在编译期）。
+%%
+%%   \icpin{节点}{引脚名}{边}{偏移mm}          在方框某条边上定义引脚坐标 节点-引脚名
+%%   \icwire[选项]{A}{a}{B}{b}                 从 A 的引脚 a 到 B 的引脚 b 画正交线（4 个必填参数，引脚留空也要写 {}）
+%%   \icbus[选项]{A}{a}{B}{b}{位宽}             总线：bus 线型 + 位宽标注
+%%   \ictap{坐标}{名字}                         分接点（实心圆点），并把该点命名为 名字
+%%   \icdot{坐标}                               只要圆点
+%%   \icport{坐标}{名字}{in|out}{文字}           端口短线（带箭头）+ 文字；坐标被命名为 名字（可选 [style=]）
+%%
+%% "A 的引脚 a"怎么解析：① 坐标 节点-引脚名 已存在（\icpin 定义的，或 lineart 的 name-in1
+%%   之类）→ 用它；② 否则按 TikZ 锚点 (A.a) 解析（north / west / 15 …）；③ 引脚名留空 → 节点 A 自身。
+%%   命名用连字符而不是点：TikZ 把 (A.a) 解析成"节点 A 的锚点 a"，名字里带点的坐标无法引用。
+%%
+%% \icwire / \icbus 的选项：
+%%   style=      线型（TikZ 样式名）：ic-data / ic-bus / ic-en / lwire / bus / dwire …（默认 icw-wire）
+%%   route=      hv（默认，先横后竖）| vh（先竖后横）| direct（直线；两端须同行或同列）
+%%   label={..}  线上标注
+%%   labpos=     标注位置 0..1；默认直线取中点 0.5、L 形线取第一段中点 0.25
+%%               （TikZ 对 -| / |- 的 pos：0–0.5 在第一段、0.5 = 拐点、0.5–1 在第二段；直线按长度）
+%%   labside=    auto（默认：横段 above、竖段 right）| above | below | left | right
+%%   w=          位宽；纯数字自动补 bit（12 → 12 bit），已带单位原样（12 bit）
+%%   labstyle=   标注样式（默认 icw-label；icfig 在场时可用 ic-elabel）
+%%
+%% 包选项：strict —— 把几何告警（引脚贴角点 / 走线沿边 / direct 成斜线）升级为编译错误。
+%%
+%% 编译期会拦下的：引脚贴角点 / 越出边；走线方向与引脚所在边同向（会沿边框走）；route=direct 成斜线；
+%%   \icwire 少写必填参数（引脚名拿到控制序列）。非 strict 时前三种只告警、线照画。
+%% 编译期**不**拦的：走线从第三个方框中间穿过 —— 宏只看两端，看不到别的方框；由 SVG 几何 lint 兜底
+%%   （dig-ic-design 的 check_figures.py：SVG-GEOM-THROUGH-BOX / -EDGE-OVERLAP / -CORNER-COLLINEAR）。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icwire}[2026/12/14 v0.2 port-anchor wiring macros]
+\RequirePackage{tikz}
+\usetikzlibrary{calc}   % 只用 tikz + calc；箭头尖用 tikz 自带的 stealth，不引入 arrows.meta
+
+\newif\ificw@strict
+\DeclareOption{strict}{\icw@stricttrue}
+\DeclareOption*{\PackageWarning{icwire}{未知选项 \CurrentOption}}
+\ProcessOptions\relax
+
+%% ─────────────────────────────  线型 / 标注 / 圆点  ─────────────────────────────
+%% icfig 已载入时取它的语义色（icmuted / icink / icsoft），否则用黑：本包不依赖 icfig。
+\@ifpackageloaded{icfig}{%
+  \tikzset{%
+    icw-wire/.style={draw=icmuted, line width=0.55pt},%
+    icw-arrow/.style={ic-data},%
+    icw-label/.style={font=\ttfamily\fontsize{5.2}{6.2}\selectfont, text=icsoft, inner sep=1pt},%
+    icw-port/.style={font=\ttfamily\fontsize{6.2}{7.4}\selectfont, text=icink, inner sep=1pt},%
+    icw-dot/.style={circle, fill=icink, draw=none, inner sep=0pt, minimum size=1.5mm}%
+  }%
+}{%
+  \tikzset{%
+    icw-wire/.style={draw=black, line width=0.55pt},%
+    icw-arrow/.style={draw=black, line width=0.55pt, ->, >={stealth[scale=0.8]}},%
+    icw-label/.style={font=\fontsize{6}{7}\selectfont, inner sep=1pt},%
+    icw-port/.style={font=\ttfamily\fontsize{6.2}{7.4}\selectfont, inner sep=1pt},%
+    icw-dot/.style={circle, fill=black, draw=none, inner sep=0pt, minimum size=1.5mm}%
+  }%
+}
+\tikzset{bus/.style={icw-wire, line width=1.05pt}, dwire/.style={icw-wire, dashed}}
+
+%% ─────────────────────────────  内部：边的走向与告警  ─────────────────────────────
+\def\icw@h{h}\def\icw@v{v}\def\icw@c{c}\def\icw@both{b}
+\def\icw@hv{hv}\def\icw@vh{vh}\def\icw@direct{direct}
+\def\icw@in{in}\def\icw@out{out}\def\icw@auto{auto}
+\let\icw@end\relax   % 位宽扫描的结束标记（不可展开）
+%% 边的走向：north / south 是横边（h），east / west 是竖边（v），四个角点（c）。
+%% 全部 \let 到 \icw@h / \icw@v / \icw@c 本身（不是包一层 \def），这样后面的 \ifx 比较的是同一个宏。
+\let\icw@side@north\icw@h \let\icw@side@south\icw@h
+\let\icw@side@east\icw@v \let\icw@side@west\icw@v
+\let\icw@side@northeast\icw@c \let\icw@side@northwest\icw@c
+\let\icw@side@southeast\icw@c \let\icw@side@southwest\icw@c
+%% 带空格的锚点写法（north east …）同样识别；名字里有空格，必须用 \csname 定义
+\expandafter\let\csname icw@side@north east\endcsname\icw@c
+\expandafter\let\csname icw@side@north west\endcsname\icw@c
+\expandafter\let\csname icw@side@south east\endcsname\icw@c
+\expandafter\let\csname icw@side@south west\endcsname\icw@c
+\newif\ificw@bad
+\newdimen\icw@dx \newdimen\icw@dy \newdimen\icw@len
+
+%% 告警：#1=问题 #2=改法。默认 \PackageWarning；[strict] 时 \PackageError 并跳过这条线。
+\newcommand{\icw@alert}[2]{%
+  \ificw@strict\PackageError{icwire}{#1}{#2}\icw@badtrue
+  \else\PackageWarning{icwire}{#1。#2}\fi}
+
+%% 节点 + 引脚 → 坐标名（规则见文件头）
+\def\icw@name#1#2{%
+  \if\relax\detokenize{#2}\relax#1%
+  \else\ifcsname pgf@sh@ns@#1-#2\endcsname#1-#2%
+  \else#1.#2\fi\fi}
+
+%% 引脚所在边的走向 → \icw@cls（\icw@h / \icw@v / \icw@c；空 = 未知，不校验）。
+%% 用 \let 而不是 \edef（XeTeX 的 \let 不展开 \csname，借 \icw@letcls 收参数）：\edef 会把 \icw@h 一直展开成字母 h，\icpin 记录下来的"边"也会被展开成
+%% 当时的 \icw@cls 自己（查回来时已经变成空），\icpin 定义的引脚就永远查不到所在边。
+\def\icw@letcls#1{\let\icw@cls#1}%
+\def\icw@edgeof#1#2{%
+  \let\icw@cls\empty
+  \@ifundefined{icw@e@#1.#2}{%
+    \ifcsname pgf@sh@ns@#1-#2\endcsname\else
+      \@ifundefined{icw@side@#2}{}{\expandafter\icw@letcls\csname icw@side@#2\endcsname}%
+    \fi
+  }{\expandafter\icw@letcls\csname icw@e@#1.#2\endcsname}}
+
+%% 校验：#3（该端走线方向 \icw@h 横 / \icw@v 竖）必须与 #1 的引脚 #2 所在边垂直
+\def\icw@chk#1#2#3{%
+  \icw@edgeof{#1}{#2}%
+  \ifx\icw@cls\empty\else
+    \ifx\icw@cls\icw@c
+      \icw@alert{线端 \icw@name{#1}{#2} 在方框角点}{从角点引线会接着边框画；请用 \string\icpin\ 在边的中段定引脚}%
+    \else\ifx\icw@cls#3
+      \icw@alert{线端 \icw@name{#1}{#2} 的走线与它所在的边同向（会沿边框走线、与边重合）}%
+        {east / west 边只能横着进出（route=hv 先横），north / south 边只能竖着进出（route=vh 先竖）；%
+         两端同向对齐用 route=direct；两端都在 east / west 且不同行时，用 \string\ictap\ 在两框之间定一个分接坐标中转}%
+    \fi\fi
+  \fi}
+
+%% ─────────────────────────────  \icpin  ─────────────────────────────
+%% \icpin{节点}{引脚名}{边}{偏移mm}
+%%   #1 节点名；#2 引脚名（不含空格；之后写 \icwire{节点}{引脚名}{...} 或直接 (节点-引脚名)）；
+%%   #3 边：north / south / east / west；#4 距该边中点的偏移，纯数、单位 mm
+%%   （north / south 沿 x，正 = 右；east / west 沿 y，正 = 上）。
+%%   例：\icpin{and}{in1}{west}{4}  → 在 and 的左边上、中点上方 4 mm 处定义 (and-in1)。
+%%   落点必须在边内且距两端角点 ≥ 1 mm，否则告警（贴角 / 越出该边）。用于方框；圆 / 梯形等请直接用形状自带锚点。
+\newcommand{\icw@pinwarn}[4]{%
+  \icw@alert{引脚 #1-#2 贴 #1 的角点或已越出 #3 边（偏移 #4 mm）}%
+    {引脚应落在边的中段（距两端角点 ≥ 1 mm）；从角点引线会接着边框画}}
+\newcommand{\icpin}[4]{%
+  \@ifundefined{icw@side@#3}{%
+    \PackageError{icwire}{\string\icpin：未知边 #3}{边只能是 north / south / east / west}%
+  }{%
+    \expandafter\icw@letcls\csname icw@side@#3\endcsname%
+    \ifx\icw@cls\icw@c
+      \PackageError{icwire}{\string\icpin：边不能是角点 #3}{边只能是 north / south / east / west}%
+    \else
+      \ifx\icw@cls\icw@h \def\icw@ox{#4mm}\def\icw@oy{0mm}%   横边：沿 x 偏移
+      \else                  \def\icw@ox{0mm}\def\icw@oy{#4mm}\fi%  竖边：沿 y 偏移
+      \coordinate (#1-#2) at ($(#1.#3)+(\icw@ox,\icw@oy)$);%
+      \expandafter\let\csname icw@e@#1.#2\endcsname\icw@cls%  记录所在边（\icw@h / \icw@v 本身），供 \icwire 校验
+      %% 落点必须在边内、且距两端角点 ≥ 1 mm：分别量到两个角点的距离（都只看节点锚点）
+      \ifx\icw@cls\icw@h
+        \pgfpointdiff{\pgfpointanchor{#1}{north west}}{\pgfpointanchor{#1-#2}{center}}\icw@len=\pgf@x
+        \ifdim\icw@len<1mm \icw@pinwarn{#1}{#2}{#3}{#4}\fi
+        \pgfpointdiff{\pgfpointanchor{#1-#2}{center}}{\pgfpointanchor{#1}{north east}}\icw@len=\pgf@x
+        \ifdim\icw@len<1mm \icw@pinwarn{#1}{#2}{#3}{#4}\fi
+      \else
+        \pgfpointdiff{\pgfpointanchor{#1}{south west}}{\pgfpointanchor{#1-#2}{center}}\icw@len=\pgf@y
+        \ifdim\icw@len<1mm \icw@pinwarn{#1}{#2}{#3}{#4}\fi
+        \pgfpointdiff{\pgfpointanchor{#1-#2}{center}}{\pgfpointanchor{#1}{north east}}\icw@len=\pgf@y
+        \ifdim\icw@len<1mm \icw@pinwarn{#1}{#2}{#3}{#4}\fi
+      \fi
+    \fi
+  }}
+
+%% ─────────────────────────────  \icwire  ─────────────────────────────
+%% \icwire[选项]{A}{a}{B}{b}   从 A 的引脚 a 到 B 的引脚 b 画正交线；选项见文件头。
+%%   走线规则：首段必须垂直于 a 所在的边、末段必须垂直于 b 所在的边（否则告警）；
+%%   route=direct 要求两端同行或同列。标注默认在线段中点：横段 above、竖段 right。
+\newif\ificw@haslab \newif\ificw@hasw \newif\ificw@haspos
+\def\icw@empty{}   % \ifx 的比较对象：\icw@text 与它相同 = 无标注
+\pgfkeys{/icwire/.cd,
+  style/.store in=\icw@style, labstyle/.store in=\icw@labstyle,
+  labpos/.code={\def\icw@labpos{#1}\icw@haspostrue},
+  label/.code={\def\icw@label{#1}\icw@haslabtrue},
+  w/.code={\def\icw@w{#1}\icw@haswtrue},
+  route/.is choice,
+  route/hv/.code={\def\icw@route{hv}\let\icw@first\icw@h\let\icw@last\icw@v},
+  route/vh/.code={\def\icw@route{vh}\let\icw@first\icw@v\let\icw@last\icw@h},
+  route/direct/.code={\def\icw@route{direct}\let\icw@first\icw@both\let\icw@last\icw@both},
+  labside/.is choice,
+  labside/auto/.code={\let\icw@side\icw@auto},
+  labside/above/.code={\def\icw@side{above}},
+  labside/below/.code={\def\icw@side{below}},
+  labside/left/.code={\def\icw@side{left}},
+  labside/right/.code={\def\icw@side{right}}%
+}
+
+%% 位宽文字：纯数字（空格不计）自动补 " bit"；已带单位（12 bit）原样输出
+\foreach \icw@d in {0,...,9}{\global\expandafter\def\csname icw@d@\icw@d\endcsname{}}
+\def\icw@scan#1{%
+  \let\icw@next\icw@scan%                   缺省：继续扫下一个记号
+  \ifx#1\icw@end
+    \let\icw@next\relax%                    结束标记：到此为止
+  \else\ifcat#10%                         数字 / 标点（\ifcat 的两个记号之间不能有空格）
+    \ifcsname icw@d@#1\endcsname\else\def\icw@unit{}\fi
+  \else\ifcat#1a%                         字母：已带单位
+    \def\icw@unit{}%
+  \fi\fi\fi
+  \icw@next}%                               尾调用：此时读到的才是输入里的下一个记号
+\newcommand{\icw@width}[1]{%
+  \def\icw@unit{ bit}%
+  \if\relax\detokenize{#1}\relax
+    \PackageError{icwire}{w= 不能为空}{写成 w=12（自动补 bit）或 w={12 bit}}%
+  \else
+    \expandafter\icw@scan#1\icw@end
+  \fi
+  \def\icw@wout{#1\icw@unit}}
+
+%% 内部：#1 = 路径操作（字面量 -| / |- / --），#2 = node[...] {...}（字面量；无标注时留空）
+\def\icw@draw#1#2{\draw[\icw@style] (\icw@A) #1 #2 (\icw@B);}
+
+%% 必填参数个数守卫：引脚名是字符或空 {}；若拿到控制序列，说明少写了一个 {}，后面的记号被当成了引脚名
+%% （否则会报看不懂的 "Missing \endcsname inserted"）。
+%% 判法：\detokenize 把参数变成纯字符——控制序列以反斜杠开头，字符记号不会（类别 0 的反斜杠本身就是控制序列）。
+%% 取第一个字符与"类别 12 的反斜杠"（\icw@bs）比。只看第一个记号，不展开它；空 {} 直接放行。
+\edef\icw@bs{\string\\}
+\def\icw@argchk#1#2{%
+  \if\relax\detokenize{#1}\relax
+  \else
+    \edef\icw@tmp{\detokenize{#1}}%
+    \expandafter\icw@argchk@tok\icw@tmp\icw@stop{#2}{#1}%
+  \fi}
+\def\icw@argchk@tok#1#2\icw@stop#3#4{%
+  \if#1\icw@bs
+    \PackageError{icwire}{#3是控制序列 \string#4（少写了一个 {}？）}{%
+      必填参数个数不对，后面的记号被当成了这个参数。%
+      \string\icwire[选项]{A}{a}{B}{b} 有 4 个必填参数（引脚名写 north / west / in1 … 或留空 {}）；%
+      \string\icbus[选项]{A}{a}{B}{b}{位宽} 有 5 个。请补上 {}。}%
+  \fi}
+\newcommand{\icwire}[5][]{%
+  \icw@argchk{#3}{第 3 个参数（引脚 a）}\icw@argchk{#5}{第 5 个参数（引脚 b）}%
+  \def\icw@style{icw-wire}\def\icw@labstyle{icw-label}\def\icw@labpos{0.5}%
+  \def\icw@label{}\def\icw@w{}\icw@haslabfalse\icw@haswfalse\icw@hasposfalse
+  \pgfkeys{/icwire/.cd, route=hv, labside=auto, #1}%
+  \def\icw@A{\icw@name{#2}{#3}}\def\icw@B{\icw@name{#4}{#5}}%
+  \icw@badfalse
+  %% 两端坐标 → |dx|、|dy|（只取节点锚点，不算绝对坐标）
+  \coordinate (icw@pa) at (\icw@A);%
+  \coordinate (icw@pb) at (\icw@B);%
+  \pgfpointdiff{\pgfpointanchor{icw@pa}{center}}{\pgfpointanchor{icw@pb}{center}}%
+  \icw@dx=\pgf@x \icw@dy=\pgf@y
+  \ifdim\icw@dx<0pt \icw@dx=-\icw@dx\fi
+  \ifdim\icw@dy<0pt \icw@dy=-\icw@dy\fi
+  %% 实际路径（\icw@op）：同列 → 竖直、同行 → 水平，都按直线画；否则按 route 拐一次
+  \let\icw@op\icw@route
+  \ifdim\icw@dx<0.05mm \let\icw@op\icw@direct \let\icw@first\icw@v \let\icw@last\icw@v\fi
+  \ifdim\icw@dy<0.05mm \let\icw@op\icw@direct \let\icw@first\icw@h \let\icw@last\icw@h\fi
+  \ifx\icw@first\icw@both
+    \icw@alert{线 \icw@A → \icw@B：两端既不同行也不同列，route=direct 会画出斜线}%
+      {改用 route=hv / vh，或把引脚对齐到同一行 / 同一列}%
+  \else
+    \icw@chk{#2}{#3}{\icw@first}\icw@chk{#4}{#5}{\icw@last}%
+  \fi
+  %% 标注位置（没写 labpos 时）：直线取中点 0.5；L 形线取第一段中点 0.25
+  %% （0.5 是拐点，标注会被另一段压住）。TikZ 对 -| / |- 的 pos：0–0.5 第一段、0.5–1 第二段。
+  \ifx\icw@op\icw@direct\else\ificw@haspos\else\def\icw@labpos{0.25}\fi\fi
+  %% auto 选边：横段 above、竖段 right
+  \ifx\icw@side\icw@auto
+    \ifx\icw@op\icw@direct
+      \ifx\icw@first\icw@h \def\icw@side{above}\else\def\icw@side{right}\fi
+    \else\ifdim\icw@labpos pt>0.5pt
+      \ifx\icw@last\icw@h \def\icw@side{above}\else\def\icw@side{right}\fi
+    \else
+      \ifx\icw@first\icw@h \def\icw@side{above}\else\def\icw@side{right}\fi
+    \fi\fi
+  \fi
+  %% 标注文字 = label + 位宽（\icw@text 为空 = 无标注）
+  \def\icw@text{}%
+  \ificw@haslab \def\icw@text{\icw@label}\fi
+  \ificw@hasw
+    \icw@width{\icw@w}%
+    \ificw@haslab \def\icw@text{\icw@label\ \icw@wout}\else\def\icw@text{\icw@wout}\fi
+  \fi
+  %% 画线。路径操作与 node 关键字必须是字面量（TikZ 的扫描器不展开路径里的宏），所以分 6 句
+  \ificw@bad\else
+    \ifx\icw@text\icw@empty
+      \ifx\icw@op\icw@vh \icw@draw{|-}{}%
+      \else\ifx\icw@op\icw@hv \icw@draw{-|}{}%
+      \else \icw@draw{--}{}\fi\fi
+    \else
+      \ifx\icw@op\icw@vh \icw@draw{|-}{node[\icw@labstyle, \icw@side=1.2pt, pos=\icw@labpos]{\icw@text}}%
+      \else\ifx\icw@op\icw@hv \icw@draw{-|}{node[\icw@labstyle, \icw@side=1.2pt, pos=\icw@labpos]{\icw@text}}%
+      \else \icw@draw{--}{node[\icw@labstyle, \icw@side=1.2pt, pos=\icw@labpos]{\icw@text}}\fi\fi
+    \fi
+  \fi}
+
+%% ─────────────────────────────  \icbus  ─────────────────────────────
+%% \icbus[选项]{A}{a}{B}{b}{位宽}   总线：线型默认 bus（可用 style= 覆盖），并标注位宽 #6（5 个必填参数）。
+\newcommand{\icbus}[6][]{%
+  \icw@argchk{#6}{第 6 个参数（位宽）}%
+  \icwire[style=bus, #1, w={#6}]{#2}{#3}{#4}{#5}}
+
+%% ─────────────────────────────  \ictap / \icdot  ─────────────────────────────
+%% \ictap{坐标}{名字}  在 坐标 画实心圆点，并把该点命名为 名字（之后可写 \icwire{名字}{}{...}）。
+%% \icdot{坐标}        只要圆点。坐标写完整形式，如 \ictap{(sp1 |- rm-d)}{sp2}。
+\newcommand{\ictap}[2]{\node[icw-dot] (#2) at #1 {};}
+\newcommand{\icdot}[1]{\node[icw-dot] at #1 {};}
+
+%% ─────────────────────────────  \icport  ─────────────────────────────
+%% \icport[style=]{坐标}{名字}{in|out}{文字}
+%%   在 坐标 处画 8 mm 水平端口短线（带箭头），外端放文字 #4；坐标被命名为 #2，供 \icwire 接入。
+%%   in ：文字在左，箭头指到 坐标（信号流入）；out：文字在右，箭头从 坐标 指出（流出）。
+%%   短线是水平的：坐标应落在方框的 east / west 边或一条水平线的端点。
+\pgfkeys{/icport/.cd, style/.store in=\icw@style}
+\newcommand{\icport}[5][]{%
+  \def\icw@style{icw-arrow}\pgfkeys{/icport/.cd, #1}%
+  \edef\icw@dir{#4}%
+  \ifx\icw@dir\icw@in
+    \coordinate (#3) at #2;%
+    \node[icw-port, anchor=east] at ($(#3)+(-8mm,0mm)$) {#5};%
+    \draw[\icw@style] ($(#3)+(-8mm,0mm)$) -- (#3);%
+  \else\ifx\icw@dir\icw@out
+    \coordinate (#3) at #2;%
+    \node[icw-port, anchor=west] at ($(#3)+(8mm,0mm)$) {#5};%
+    \draw[\icw@style] (#3) -- ($(#3)+(8mm,0mm)$);%
+  \else
+    \PackageError{icwire}{\string\icport：方向 #4 无效}{方向只能是 in 或 out}%
+  \fi\fi}

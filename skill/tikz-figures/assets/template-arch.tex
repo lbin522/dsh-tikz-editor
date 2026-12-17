@@ -1,0 +1,64 @@
+%!TITLE: 图的主标题（≤60 字符，写入 SVG <title>）
+%!DESC: 一句话内容说明（写入 <desc>，不写几何）
+%!PREFIX: kebab-case-id
+% ─────────────────────────────────────────────────────────────
+% 编辑风格框图模板（architecture / datapath）。构建：sh build.sh <name>
+% 约定：本文件只写内容（节点名/边/端口/文字），几何由 icfig.sty 的样式和
+%       相对定位决定；配色/字号一律引用语义 token，不写死颜色。
+\documentclass[border=0pt]{standalone}
+\usepackage{icfig}
+\begin{document}
+\begin{tikzpicture}[ic-fig, x=1mm, y=1mm]
+
+%% ── 数据通路主行（y=0）──
+\node[ic-store] (inreg) at (0,0)
+  {\icname{输入寄存器}\\[1.1pt]\icsub{u\_r \icsep{} 15 FF}};
+\node[ic-backend, right=11mm of inreg] (logic)
+  {\icname{组合逻辑}\\[1.1pt]\icsub{mux / xor}};
+\node[ic-focal, right=11mm of logic] (mult)
+  {\icname{共享乘法器 $\times$1}\\[1.1pt]\icsub{4 拍分时复用}};
+\node[ic-store, right=11mm of mult] (outreg)
+  {\icname{输出寄存器}\\[1.1pt]\icsub{24 FF}};
+
+%% ── 分区（背景层）──
+\begin{scope}[on background layer]
+  \node[ic-zone, fit=(inreg)(outreg), inner sep=5mm] (dpzone) {};
+\end{scope}
+\node[ic-zonelabel] at ([xshift=2.5mm, yshift=-2.5mm]dpzone.north west)
+  {DATAPATH \icsep{} ALL FF ON i\_clk};
+
+%% ── 连线 ──
+\draw[ic-data] (inreg) -- node[ic-elabel]{15 BIT} (logic);
+\draw[ic-data] (logic) -- node[ic-elabel]{DATA} (mult);
+\draw[ic-data] (mult) -- node[ic-elabel]{PROD} (outreg);
+
+%% ── 输入端口 ──
+\node[ic-port, anchor=east] (pin) at ([xshift=-8mm]inreg.west) {i\_data[14:0]};
+\draw[ic-data] (pin.east) -- (inreg.west);
+
+%% ── 输出端口（总线引出 + 竖脊 + 字段标签）──
+\coordinate (obx) at ([xshift=9mm, yshift=-3mm]outreg.east);
+\draw[ic-bus] ($(outreg.east)+(0,-3mm)$) -- (obx);
+\draw[draw=icmuted, line width=0.45pt] (obx) -- ++(0,-6mm);
+\foreach \dy/\lab in {0/{o\_data[4:0]}, -3mm/{o\_valid}, -6mm/{o\_cnt[1:0]}} {
+  \draw[draw=icmuted, line width=0.45pt] ($(obx)+(0,\dy)$) -- ++(3mm,0);
+  \node[ic-port, anchor=west] at ($(obx)+(3mm,\dy)$) {\lab};
+}
+
+%% ── 页眉 ──
+\node[ic-title, anchor=west] (figtitle) at ([yshift=15mm]dpzone.north west) {module\_name};
+\node[ic-hdr, anchor=west] (hdrl) at ([yshift=-6mm]figtitle.south west)
+  {LEFT TECHNICAL LINE \icsep{} N=19 / S=20};
+
+%% ── 图例 ──
+\begin{scope}[shift={([yshift=-9mm]dpzone.south west)}]
+  \iclegendline{ic-data}{数据通路}
+  \begin{scope}[xshift=42mm]\iclegendline{ic-cfg}{配置 / 复位}\end{scope}
+  \begin{scope}[xshift=84mm]\iclegendbox{ic-backend}{组合逻辑}\end{scope}
+  \begin{scope}[xshift=130mm]\iclegendbox{ic-store}{时序（含 FF）}\end{scope}
+  \begin{scope}[xshift=186mm]\iclegendbox{ic-focal}{焦点资源}\end{scope}
+\end{scope}
+
+\icpaperbackground[6mm]
+\end{tikzpicture}
+\end{document}

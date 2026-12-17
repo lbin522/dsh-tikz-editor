@@ -1,0 +1,47 @@
+{
+  "name": "@local/tikz-editor",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Edit project TikZ figures visually in a DSH Web GUI panel, save back to the workspace, and rebuild with the project's figure pipeline.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/core.mjs",
+    "lib/stencils",
+    "lib/styles",
+    "lib/visual",
+    "skill",
+    "editor",
+    "editor-dist",
+    "docs",
+    "patches",
+    "THIRD_PARTY_NOTICES.md",
+    "THIRD_PARTY_NOTICES.tikz-editor.LICENSE",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "INSTALL.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

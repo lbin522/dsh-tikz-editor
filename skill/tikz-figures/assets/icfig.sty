@@ -1,0 +1,124 @@
+%% icfig.sty — IC 图件样式库（TikZ / XeLaTeX）
+%% 语义色板与 diagram-design style-guide 对齐；节点/连线/分区/图例统一由本文件定义。
+%% 用法：\usepackage{icfig}，在 tikzpicture 中使用 ic-base / ic-store / ic-backend /
+%%       ic-focal / ic-zone 等样式，箭头用 ic-data / ic-cfg / ic-en，标签用 ic-elabel。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icfig}[2026/12/10 v0.1 IC figure kit]
+
+%% ─────────────────────────────  颜色（语义角色）  ─────────────────────────────
+\RequirePackage{xcolor}
+\definecolor{icpaper}{HTML}{F5F5F5}   % 纸面
+\definecolor{icpaperii}{HTML}{ECECEC} % 次级填充
+\definecolor{icink}{HTML}{2D3142}     % 主文字/主描边
+\definecolor{icmuted}{HTML}{4F5D75}   % 次级文字/默认连线
+\definecolor{icsoft}{HTML}{5A6580}    % 三级文字/子标签
+\definecolor{icaccent}{HTML}{BF4520}  % 焦点（全图 1–2 处）
+\definecolor{iclink}{HTML}{2E5AA8}    % 外部/接口
+\definecolor{icrule}{HTML}{BFC0C0}    % 分隔线
+\colorlet{icaccenttint}{icaccent!9!icpaper}
+\colorlet{icbodytint}{icink!4!icpaper}
+\colorlet{icruletint}{icink!18!icpaper}
+
+%% ─────────────────────────────  字体  ─────────────────────────────
+\RequirePackage[T1]{fontenc}
+\RequirePackage[scaled=0.95]{helvet}   % 拉丁无衬线（Nimbus Sans）
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{inconsolata}           % 等宽（端口名/技术子标签）
+\RequirePackage{xeCJK}
+\xeCJKsetup{CJKecglue={\hskip 0.22em plus 0.08em minus 0.04em}}
+%% 中文字体：优先用本地 Noto Sans CJK SC（见 fonts/install-fonts.sh），否则回落 Fandol。
+\IfFileExists{/opt/eda/fonts/noto/NotoSansCJKsc-Regular.otf}{%
+  \setCJKmainfont{NotoSansCJKsc-Regular.otf}[Path=/opt/eda/fonts/noto/,
+    BoldFont=NotoSansCJKsc-Bold.otf]%
+  \setCJKsansfont{NotoSansCJKsc-Regular.otf}[Path=/opt/eda/fonts/noto/,
+    BoldFont=NotoSansCJKsc-Bold.otf]%
+  \setCJKmonofont{NotoSansMonoCJKsc-Regular.otf}[Path=/opt/eda/fonts/noto/]%
+}{%
+  \IfFileExists{FandolHei-Regular.otf}{%
+    \setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+    \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+    \setCJKmonofont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]%
+  }{%
+    \errmessage{icfig: no CJK font found (install Noto CJK or Fandol)}%
+  }%
+}
+
+%% ─────────────────────────────  基础工具  ─────────────────────────────
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,chains}
+%% 三层：纸底 < 分区背景 < 内容
+\pgfdeclarelayer{paperbg}
+\pgfdeclarelayer{background}
+\pgfsetlayers{paperbg,background,main}
+
+%% 通用微宏
+\newcommand{\icsep}{\ensuremath{\cdot}}   % 中点分隔（替代 \textperiodcentered，免 textcomp）
+
+%% 文字角色
+\newcommand{\icname}[1]{{\bfseries\color{icink}#1}}                  % 块名
+\newcommand{\icsub}[1]{{\ttfamily\fontsize{5.6}{6.8}\selectfont\color{icsoft}#1}} % 技术子标签
+\newcommand{\ictech}[1]{{\ttfamily\fontsize{5.8}{7.0}\selectfont\color{icsoft}#1}} % 分区/页眉标签
+\newcommand{\icnum}[1]{{\fontsize{5.6}{6.8}\selectfont\color{icsoft}#1}}
+
+%% ─────────────────────────────  样式  ─────────────────────────────
+\tikzset{
+  %% 页/图 基础
+  ic-fig/.style={font=\fontsize{7.4}{8.6}\selectfont, text=icink},
+  %% 节点
+  ic-base/.style={draw=icmuted, line width=0.45pt, rounded corners=1.6pt,
+    fill=icpaper, text=icink, align=center,
+    inner xsep=3.2pt, inner ysep=2.2pt, minimum height=8.4mm},
+  ic-store/.style={ic-base, fill=icpaperii},
+  ic-backend/.style={ic-base, fill=icbodytint},
+  ic-focal/.style={ic-base, draw=icaccent, line width=0.75pt, fill=icaccenttint},
+  %% 分区
+  ic-zone/.style={draw=icruletint, line width=0.55pt, rounded corners=2.6pt,
+    fill=icink!2!icpaper},
+  ic-zonelabel/.style={font=\ttfamily\fontsize{5.6}{6.6}\selectfont,
+    text=icsoft, inner sep=0pt, anchor=north west},
+  %% 连线（数据 / 配置复位 / 状态使能）
+  >={Stealth[length=1.45mm, width=1.05mm]},
+  ic-data/.style={draw=icmuted, line width=0.55pt,
+    -{Stealth[length=1.45mm, width=1.05mm]}},
+  ic-bus/.style={draw=icmuted, line width=1.05pt,
+    -{Stealth[length=1.55mm, width=1.2mm]}},
+  ic-cfg/.style={draw=icmuted, line width=0.5pt, dashed,
+    dash pattern=on 1.7pt off 1.2pt,
+    -{Stealth[length=1.3mm, width=0.95mm]}},
+  ic-en/.style={draw=icsoft, line width=0.8pt,
+    dash pattern=on 0.35pt off 1.9pt, line cap=round,
+    -{Stealth[length=1.2mm, width=0.85mm]}},
+  %% 连线标签（带纸色遮罩，避免压线）
+  ic-elabel/.style={font=\ttfamily\fontsize{5.2}{6.2}\selectfont, text=icsoft,
+    fill=icpaper, inner sep=1.1pt, rounded corners=0.6pt},
+  %% 端口
+  ic-port/.style={font=\ttfamily\fontsize{6.2}{7.4}\selectfont, text=icink,
+    inner sep=1pt},
+  ic-portnote/.style={font=\fontsize{5.2}{6.2}\selectfont, text=icsoft,
+    inner sep=1pt},
+  %% 页眉
+  ic-title/.style={font=\rmfamily\fontsize{12}{14}\selectfont, text=icink,
+    anchor=west, inner sep=0pt},
+  ic-hdr/.style={font=\ttfamily\fontsize{5.8}{6.8}\selectfont,
+    text=icmuted, anchor=west, inner sep=0pt},
+  ic-hdrr/.style={font=\ttfamily\fontsize{5.8}{6.8}\selectfont,
+    text=icmuted, anchor=east, inner sep=0pt},
+}
+
+%% 纸张底：在 tikzpicture 末尾调用（会加入 6mm 出血）
+\newcommand{\icpaperbackground}[1][6mm]{%
+  \begin{pgfonlayer}{paperbg}
+    \fill[icpaper]
+      ([xshift=-#1,yshift=-#1]current bounding box.south west)
+      rectangle
+      ([xshift=#1,yshift=#1]current bounding box.north east);
+  \end{pgfonlayer}%
+}
+
+%% 图例小工具：\iclegendline{样式}{文字} / \iclegendbox{样式}{文字}
+\newcommand{\iclegendline}[2]{%
+  \draw[#1] (0,0) -- (7mm,0);%
+  \node[ic-zonelabel, anchor=west, text=icsoft] at (8mm,0) {#2};}
+\newcommand{\iclegendbox}[2]{%
+  \node[#1, minimum width=5.2mm, minimum height=2.6mm, inner sep=0pt] at (3.5mm,0) {};%
+  \node[ic-zonelabel, anchor=west, text=icsoft] at (8mm,0) {#2};}

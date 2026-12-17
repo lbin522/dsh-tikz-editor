@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TikZ Editor">
+  <rect width="64" height="64" rx="14" fill="#1f2a44"/>
+  <g fill="none" stroke="#8fb3ff" stroke-width="3" stroke-linecap="round">
+    <path d="M18 22h12M34 22h12M32 26v12"/>
+    <path d="M22 44h20"/>
+  </g>
+  <g fill="#eaf1ff">
+    <rect x="11" y="15" width="15" height="13" rx="3"/>
+    <rect x="38" y="15" width="15" height="13" rx="3"/>
+    <rect x="24.5" y="38" width="15" height="13" rx="3"/>
+  </g>
+  <path d="M20 24.5h6M38 24.5h6" stroke="#1f2a44" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="45" r="2.4" fill="#2f6fed"/>
+</svg>

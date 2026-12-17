@@ -1,0 +1,29 @@
+--- a/packages/app/src/ui/App.tsx	2026-12-17 11:14:41.254932349 +0800
++++ b/packages/app/src/ui/App.tsx	2026-12-17 11:14:41.255928061 +0800
+@@ -28,6 +28,7 @@
+ import { createMinimalTikzSourceArtifact } from "@tikz-editor/core/export/index";
+ import { installAppProfilingRecorder, readAppProfilingSnapshot, resetAppProfilingSession } from "../profiling";
+ import { AppMenuBar } from "./AppMenuBar";
++import { applyWorkspace } from "./workspace-apply";
+ import { WindowsTitleBar } from "./WindowsTitleBar";
+ import { Toolbar } from "./Toolbar";
+ import { DockLayout } from "./DockLayout";
+@@ -1508,6 +1509,8 @@
+         getMenuDefinition: () => typeof menuDefinition;
+         getCommandState: (commandId: string) => { enabled: boolean; known: boolean };
+         runCommand: (commandId: string) => boolean;
++        /** Apply one of the editor's built-in workspace layouts (`default`, `canvasOnly`, ...). */
++        setWorkspaceLayout: (id: string) => void;
+         selectFirstFigure: () => void;
+         selectAllElements: () => void;
+         selectSourceIds: (sourceIds: string[]) => void;
+@@ -1563,6 +1566,9 @@
+       runCommand: (commandId) => {
+         return isAppMenuCommandId(commandId) && commandRuntimeRef.current.runCommand(commandId, "platform");
+       },
++      setWorkspaceLayout: (id) => {
++        applyWorkspace(id);
++      },
+       selectFirstFigure: () => {
+         const firstFigureId = snapshotRef.current.figures[0]?.id ?? null;
+         dispatch({ type: "SET_ACTIVE_ROOT", rootId: firstFigureId });
